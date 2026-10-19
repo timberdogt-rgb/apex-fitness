@@ -1576,7 +1576,7 @@ return { ok: false, error: "unsupported action: " + action };
     const LIFF_ID = "2010458588-pD1CwMsn";
     // พจนานุกรมระบบสลับ 5 ภาษาเฉพาะเมนูใช้งาน (UI Translation Dictionary)
     const TRANSLATIONS = {
-      th: { schedule: "ตารางคลาส", myBookings: "การจอง", checkin: "เช็คอิน", notifs: "แจ้งเตือน", feedback: "แจ้ง/เสนอ", profile: "โปรไฟล์", logout: "ออก", overview: "ภาพรวม", walkin: "Walk-in", members: "สมาชิก", expiring: "ใกล้หมด", adminfeedback: "ข้อเสนอแนะ", notiflog: "LINE Log", reports: "รายงาน", settings: "ตั้งค่า", staffmgmt: "ทีมงาน", kiosk: "Kiosk", more: "เพิ่มเติม", attend: "เช็คชื่อ" },
+      th: { schedule: "ตารางคลาส", myBookings: "การจอง", checkin: "เช็คอิน", notifs: "แจ้งเตือน", feedback: "แจ้ง/เสนอ", profile: "โปรไฟล์", logout: "ออก", overview: "ภาพรวม", walkin: "Walk-in", members: "สมาชิก", expiring: "ใกล้หมด", adminfeedback: "ข้อเสนอแนะ", notiflog: "LINE Log", reports: "รายงาน", settings: "ตั้งค่า", trials: "ทดลองเล่น", staffmgmt: "ทีมงาน", kiosk: "Kiosk", more: "เพิ่มเติม", attend: "เช็คชื่อ" },
       en: { schedule: "Schedule", myBookings: "Bookings", checkin: "Check-in", notifs: "Alerts", feedback: "Feedback", profile: "Profile", logout: "Logout", overview: "Overview", walkin: "Walk-in", members: "Members", expiring: "Expiring", adminfeedback: "Feedback", notiflog: "LINE Log", reports: "Reports", settings: "Settings", staffmgmt: "Staff", kiosk: "Kiosk", more: "More", attend: "Attendance" },
       zh: { schedule: "课程表", myBookings: "我的预约", checkin: "签到", notifs: "通知", feedback: "意见反馈", profile: "个人中心", logout: "退出", overview: "数据总览", walkin: "现场散客", members: "会员管理", expiring: "即将到期", adminfeedback: "意见管理", notiflog: "LINE日志", reports: "财务报表", settings: "系统设置", staffmgmt: "员工管理", kiosk: "自助机", more: "更多", attend: "出勤" },
       ko: { schedule: "시간표", myBookings: "예약내역", checkin: "체크인", notifs: "알림", feedback: "피드백", profile: "프로필", logout: "로그아웃", overview: "대시보드", walkin: "일일입장", members: "회원관리", expiring: "만료임박", adminfeedback: "건의사항", notiflog: "LINE로그", reports: "리포트", settings: "설정", staffmgmt: "직원관리", kiosk: "키오스크", more: "더보기", attend: "출석" },
@@ -1953,6 +1953,7 @@ const NAV_ICONS = {
   notiflog:      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>',
   reports:       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
   expiring:      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  trials:        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3.5-5-1s3 1 5 1c2 0 5 1.5 5-1s-3.5-2-5 1z"/></svg>',
   staffmgmt:     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M2 21v-1a7 7 0 0114 0v1"/><circle cx="19" cy="8" r="2"/><path d="M19 11v1m0-5v1M22 9.5h-1m-3 0h-1"/></svg>',
   settings:      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
 };
@@ -2303,6 +2304,514 @@ const ApexLogo = ({ dark, size = "full" }) => {
     style: { width: w, height: "auto", objectFit: "contain", display: "block" }
   });
 };
+// ════ [Trial System 2026-10-19] Free-trial registration (new customers) + admin pipeline ════
+const TRIAL_SOURCES = [["ads", "📣 Ads / โฆษณาออนไลน์"], ["park", "🌳 โปรสวนสาธารณะ"], ["referral", "🤝 เพื่อนแนะนำ"], ["walk_in", "🚶 Walk-in หน้าร้าน"], ["social", "📱 Social / LINE OA"], ["other", "อื่นๆ"]];
+const TRIAL_PRIVS = [["free_1", "🎟️ ทดลองฟรี 1 ครั้ง"], ["free_3day", "📅 ทดลองฟรี 3 วัน (ติดกัน)"]];
+const TRIAL_DEFAULT_PRIV = { ads: "free_1", park: "free_3day" };
+const TRIAL_SERVICE = { fitness: "ฟิตเนส", "class": "คลาส", fitness_class: "ฟิตเนส + คลาส" };
+const TRIAL_STATUS = { "new": ["🆕 ใหม่ รอโทร", "#007AFF"], contacted: ["📞 ติดต่อแล้ว", "#FF9F0A"], confirmed: ["📌 คอนเฟิร์มนัด", "#A855F7"], attended: ["✅ มาแล้ว", "#30D158"], no_show: ["❌ ไม่มาตามนัด", "#FF453A"], cancelled: ["🚫 ยกเลิก", "#8B949E"] };
+const TRIAL_OUTCOME = { pending: ["รอผล", "#8B949E"], thinking: ["🤔 ขอคิดดูก่อน", "#FF9F0A"], sold: ["💰 ปิดการขายได้", "#30D158"], not_sold: ["ไม่ซื้อ", "#FF453A"] };
+const TRIAL_CALL = { reached: "✅ ติดต่อได้", no_answer: "📵 ไม่รับสาย", call_back: "🔁 ให้โทรกลับ", wrong_number: "⚠️ เบอร์ผิด" };
+const TRIAL_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+function trialToday() { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }); }
+function trialAddDays(iso, n) { try { var d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); } catch (e) { return ""; } }
+function trialFmtDate(iso) {
+  if (!iso) return "-";
+  var p = String(iso).slice(0, 10).split("-");
+  if (p.length !== 3) return String(iso);
+  return parseInt(p[2], 10) + " " + (TRIAL_MONTHS[parseInt(p[1], 10) - 1] || "") + " " + String(parseInt(p[0], 10) + 543).slice(2);
+}
+function trialFmtDateTime(ts) {
+  if (!ts) return "-";
+  try { return new Date(ts).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(ts); }
+}
+async function trialRpc(name, args, timeoutMs) {
+  if (typeof sbClient === "undefined" || !sbClient) return { ok: false, error: "ระบบฐานข้อมูลไม่พร้อม กรุณาลองใหม่" };
+  try {
+    var timer;
+    var timeout = new Promise(function (resolve) { timer = setTimeout(function () { resolve({ __timeout: true }); }, timeoutMs || 15000); });
+    var r = await Promise.race([sbClient.rpc(name, args || {}), timeout]);
+    clearTimeout(timer);
+    if (r && r.__timeout) return { ok: false, error: "เชื่อมต่อช้าเกินไป กรุณาลองใหม่อีกครั้ง" };
+    if (r.error) return { ok: false, error: "เกิดข้อผิดพลาด: " + (r.error.message || "unknown") };
+    return { ok: true, data: r.data };
+  } catch (e) {
+    return { ok: false, error: "เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต" };
+  }
+}
+function trialInputStyle(extra) {
+  return Object.assign({ width: "100%", padding: "11px 12px", borderRadius: 10, border: "1px solid " + C.border, background: C.surfUp, color: C.text, fontFamily: FONT, fontSize: 14, outline: "none", boxSizing: "border-box" }, extra || {});
+}
+function TrialPill(props) {
+  return React.createElement("span", { style: { display: "inline-block", padding: "2px 8px", borderRadius: 20, fontSize: 11, fontWeight: 700, color: props.color, background: props.color + "22", border: "1px solid " + props.color + "44", whiteSpace: "nowrap" } }, props.text);
+}
+function TrialLabel(props) {
+  return React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: C.sub, margin: "12px 0 6px" } }, props.children, props.req ? React.createElement("span", { style: { color: C.red } }, " *") : null);
+}
+
+// ── Public: CTA + registration modal (login screen) ─────────────────────
+function TrialRegisterButton() {
+  const h = React.createElement;
+  const [open, setOpen] = React.useState(false);
+  const [linkSrc, setLinkSrc] = React.useState("");
+  React.useEffect(function () {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var src = (q.get("src") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 30);
+      if (src) setLinkSrc(src);
+      if (q.get("trial") === "1" || window.location.hash === "#trial") setOpen(true);
+    } catch (e) {}
+  }, []);
+  return h(React.Fragment, null,
+    h("button", { onClick: function () { setOpen(true); }, className: "apex-btn", style: { width: "100%", marginTop: 16, padding: "14px 12px", borderRadius: 16, border: "none", cursor: "pointer", fontFamily: FONT, background: "linear-gradient(135deg,#FF3B30,#FF9F0A)", color: "#fff", boxShadow: "0 6px 22px rgba(255,59,48,.35)", textAlign: "center" } },
+      h("div", { style: { fontSize: 16, fontWeight: 900 } }, "🎁 ลงทะเบียนทดลองเล่นฟรี"),
+      h("div", { style: { fontSize: 11.5, fontWeight: 600, opacity: 0.95, marginTop: 3 } }, "สำหรับลูกค้าใหม่เท่านั้น • มีเทรนเนอร์ดูแลตลอดการทดลอง")),
+    open && ReactDOM.createPortal(h(TrialRegisterModal, { linkSrc: linkSrc, onClose: function () { setOpen(false); } }), document.body));
+}
+
+function TrialRegisterModal(props) {
+  const h = React.createElement;
+  const today = trialToday();
+  const [f, setF] = React.useState({ nickname: "", first_name: "", last_name: "", phone: "", preferred_date: today, preferred_time: "", service: "", goal: "", health_note: "", heard_from: "", trainer_consent: false, pdpa_consent: false });
+  const [err, setErr] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [done, setDone] = React.useState(false);
+  const set = function (k, v) { setF(function (p) { var n = Object.assign({}, p); n[k] = v; return n; }); setErr(""); };
+  const submit = async function () {
+    if (busy) return;
+    var phoneDigits = String(f.phone || "").replace(/\D/g, "");
+    if (!f.nickname.trim() || !f.first_name.trim() || !f.last_name.trim()) return setErr("กรุณากรอกชื่อเล่น ชื่อจริง และนามสกุลให้ครบ");
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) return setErr("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง");
+    if (!f.preferred_date || f.preferred_date < today) return setErr("กรุณาเลือกวันที่สะดวก (ตั้งแต่วันนี้เป็นต้นไป)");
+    if (!f.preferred_time) return setErr("กรุณาเลือกเวลาที่สะดวก");
+    if (!f.service) return setErr("กรุณาเลือกบริการที่ต้องการทดลอง");
+    if (!f.trainer_consent) return setErr("การทดลองเล่นต้องมีเทรนเนอร์ดูแลประกบ กรุณากดยินยอม");
+    if (!f.pdpa_consent) return setErr("กรุณายินยอมให้เก็บข้อมูลเพื่อติดต่อกลับ");
+    setBusy(true); setErr("");
+    var heard = f.heard_from || "";
+    if (props.linkSrc) heard = (heard ? heard + " | " : "") + "ลิงก์:" + props.linkSrc;
+    var r = await trialRpc("rpc_trial_register", {
+      p_nickname: f.nickname.trim(), p_first_name: f.first_name.trim(), p_last_name: f.last_name.trim(), p_phone: phoneDigits,
+      p_preferred_date: f.preferred_date, p_preferred_time: f.preferred_time, p_service: f.service,
+      p_trainer_consent: !!f.trainer_consent, p_pdpa_consent: !!f.pdpa_consent,
+      p_goal: f.goal || null, p_health_note: f.health_note.trim() || null, p_heard_from: heard.slice(0, 100) || null
+    });
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    if (!r.data || !r.data.ok) return setErr((r.data && r.data.error) || "ลงทะเบียนไม่สำเร็จ กรุณาลองใหม่");
+    setDone(true);
+  };
+  const card = function (key, label, icon) {
+    var act = f.service === key;
+    return h("button", { key: key, type: "button", onClick: function () { set("service", key); }, style: { flex: 1, minWidth: 0, padding: "10px 4px", borderRadius: 12, cursor: "pointer", fontFamily: FONT, border: "2px solid " + (act ? C.orange : C.border), background: act ? C.oM : C.surfUp, color: act ? C.orange : C.text, fontWeight: 700, fontSize: 12.5 } }, h("div", { style: { fontSize: 20 } }, icon), label);
+  };
+  const check = function (key, text) {
+    return h("label", { style: { display: "flex", gap: 10, alignItems: "flex-start", marginTop: 10, cursor: "pointer", fontSize: 12.5, color: C.text, lineHeight: 1.5 } },
+      h("input", { type: "checkbox", checked: !!f[key], onChange: function (e) { set(key, e.target.checked); }, style: { width: 18, height: 18, marginTop: 2, accentColor: "#FF3B30", flexShrink: 0 } }), h("span", null, text));
+  };
+  return h("div", { style: { position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 14 }, onClick: busy ? undefined : props.onClose },
+    h("div", { className: "glass-card", onClick: function (e) { e.stopPropagation(); }, style: { background: C.surf, borderRadius: 20, padding: 22, width: "100%", maxWidth: 440, maxHeight: "92vh", overflowY: "auto", border: "1px solid " + C.border, fontFamily: FONT } },
+      done ? h("div", { style: { textAlign: "center", padding: "18px 4px" } },
+        h("div", { style: { fontSize: 54 } }, "🎉"),
+        h("div", { style: { fontSize: 20, fontWeight: 900, color: C.text, marginTop: 8 } }, "ลงทะเบียนสำเร็จ!"),
+        h("div", { style: { fontSize: 14, color: C.sub, marginTop: 10, lineHeight: 1.7 } }, "ขอบคุณคุณ " + f.nickname + " เจ้าหน้าที่ Apex Fitness จะโทรกลับที่เบอร์ " + f.phone + " เพื่อยืนยันวันเวลาและเทรนเนอร์ผู้ดูแลค่ะ"),
+        h("button", { onClick: props.onClose, style: { marginTop: 20, width: "100%", padding: 13, borderRadius: 12, border: "none", background: C.orange, color: "#fff", fontWeight: 800, fontFamily: FONT, fontSize: 15, cursor: "pointer" } }, "ปิด"))
+      : h(React.Fragment, null,
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
+          h("div", null,
+            h("div", { style: { fontSize: 19, fontWeight: 900, color: C.text } }, "🎁 ลงทะเบียนทดลองเล่นฟรี"),
+            h("div", { style: { fontSize: 12, color: C.orange, fontWeight: 700, marginTop: 4 } }, "สำหรับลูกค้าใหม่ที่ยังไม่เคยเป็นสมาชิกเท่านั้น (1 คน / 1 สิทธิ์)")),
+          h("button", { onClick: props.onClose, disabled: busy, style: { background: "none", border: "none", color: C.muted, fontSize: 22, cursor: "pointer", lineHeight: 1 } }, "×")),
+        h(TrialLabel, { req: true }, "ชื่อเล่น"),
+        h("input", { style: trialInputStyle(), value: f.nickname, maxLength: 60, placeholder: "เช่น บีม", onChange: function (e) { set("nickname", e.target.value); } }),
+        h("div", { style: { display: "flex", gap: 8 } },
+          h("div", { style: { flex: 1 } }, h(TrialLabel, { req: true }, "ชื่อจริง"), h("input", { style: trialInputStyle(), value: f.first_name, maxLength: 100, onChange: function (e) { set("first_name", e.target.value); } })),
+          h("div", { style: { flex: 1 } }, h(TrialLabel, { req: true }, "นามสกุล"), h("input", { style: trialInputStyle(), value: f.last_name, maxLength: 100, onChange: function (e) { set("last_name", e.target.value); } }))),
+        h(TrialLabel, { req: true }, "เบอร์โทรติดต่อ"),
+        h("input", { style: trialInputStyle(), type: "tel", inputMode: "tel", value: f.phone, maxLength: 20, placeholder: "08xxxxxxxx", onChange: function (e) { set("phone", e.target.value.replace(/[^0-9+\- ]/g, "")); } }),
+        h("div", { style: { display: "flex", gap: 8 } },
+          h("div", { style: { flex: 1 } }, h(TrialLabel, { req: true }, "วันที่สะดวก"), h("input", { style: trialInputStyle(), type: "date", min: today, max: trialAddDays(today, 60), value: f.preferred_date, onChange: function (e) { set("preferred_date", e.target.value); } })),
+          h("div", { style: { flex: 1 } }, h(TrialLabel, { req: true }, "เวลาที่สะดวก"), h("input", { style: trialInputStyle(), type: "time", value: f.preferred_time, onChange: function (e) { set("preferred_time", e.target.value); } }))),
+        h(TrialLabel, { req: true }, "บริการที่ต้องการทดลอง"),
+        h("div", { style: { display: "flex", gap: 8 } }, card("fitness", "ฟิตเนส", "🏋️"), card("class", "คลาส", "🧘"), card("fitness_class", "ฟิตเนส + คลาส", "🔥")),
+        h(TrialLabel, null, "เป้าหมาย (ไม่บังคับ)"),
+        h("select", { style: trialInputStyle(), value: f.goal, onChange: function (e) { set("goal", e.target.value); } },
+          h("option", { value: "" }, "— เลือก —"),
+          ["ลดน้ำหนัก / ลดไขมัน", "เพิ่มกล้ามเนื้อ / กระชับสัดส่วน", "สุขภาพแข็งแรง / ฟิตขึ้น", "ฟื้นฟูร่างกาย / ยืดเหยียด", "อื่นๆ"].map(function (g) { return h("option", { key: g, value: g }, g); })),
+        h(TrialLabel, null, "รู้จักเราจากช่องทางไหน (ไม่บังคับ)"),
+        h("select", { style: trialInputStyle(), value: f.heard_from, onChange: function (e) { set("heard_from", e.target.value); } },
+          h("option", { value: "" }, "— เลือก —"),
+          ["โฆษณา Facebook / Instagram", "โฆษณา TikTok", "Google", "บูธที่สวนสาธารณะ", "เพื่อนแนะนำ", "ผ่านหน้าร้าน", "อื่นๆ"].map(function (g) { return h("option", { key: g, value: g }, g); })),
+        h(TrialLabel, null, "โรคประจำตัว / อาการบาดเจ็บ (ไม่บังคับ)"),
+        h("textarea", { style: trialInputStyle({ minHeight: 56, resize: "vertical" }), maxLength: 500, value: f.health_note, placeholder: "เช่น ปวดเข่า, ความดันสูง", onChange: function (e) { set("health_note", e.target.value); } }),
+        h("div", { style: { marginTop: 12, padding: "10px 12px", borderRadius: 12, background: C.aM, border: "1px solid " + C.amber + "44" } },
+          check("trainer_consent", "ข้าพเจ้ายินยอมให้มีเทรนเนอร์ของ Apex Fitness ดูแลประกบตลอดการทดลองเล่น (จำเป็น)"),
+          check("pdpa_consent", "ยินยอมให้ Apex Fitness เก็บข้อมูลข้างต้นเพื่อติดต่อนัดหมายและแนะนำบริการ (จำเป็น)")),
+        err && h("div", { style: { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: C.rM, border: "1px solid " + C.red + "55", color: C.red, fontSize: 13, fontWeight: 700, lineHeight: 1.5 } }, "⚠️ " + err),
+        h("button", { onClick: submit, disabled: busy, style: { marginTop: 16, width: "100%", padding: 14, borderRadius: 14, border: "none", background: busy ? C.muted : "linear-gradient(135deg,#FF3B30,#FF9F0A)", color: "#fff", fontWeight: 900, fontSize: 15, fontFamily: FONT, cursor: busy ? "default" : "pointer" } }, busy ? "⏳ กำลังตรวจสอบสิทธิ์..." : "ส่งลงทะเบียน →"),
+        h("div", { style: { fontSize: 11, color: C.muted, textAlign: "center", marginTop: 10 } }, "เจ้าหน้าที่จะโทรยืนยันนัดหมายและเลือกเทรนเนอร์ให้คุณ"))));
+}
+
+// ── Admin: trial leads pipeline ─────────────────────────────────────────
+function AdminTrials(props) {
+  const h = React.createElement;
+  const showToast = props.showToast || function () {};
+  const actor = props.actor || "admin";
+  const [leads, setLeads] = React.useState([]);
+  const [trainers, setTrainers] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
+  const [loadErr, setLoadErr] = React.useState("");
+  const [tab, setTab] = React.useState("today");
+  const [statusF, setStatusF] = React.useState("all");
+  const [q, setQ] = React.useState("");
+  const [selId, setSelId] = React.useState(null);
+  const [month, setMonth] = React.useState(trialToday().slice(0, 7));
+  const today = trialToday();
+
+  const load = React.useCallback(async function (silent) {
+    if (!silent) setLoading(true);
+    var res = await Promise.all([trialRpc("rpc_trial_list", {}), trialRpc("rpc_trial_trainers", { p_include_inactive: true })]);
+    if (res[0].ok) { setLeads(Array.isArray(res[0].data) ? res[0].data : []); setLoadErr(""); } else setLoadErr(res[0].error);
+    if (res[1].ok) setTrainers(Array.isArray(res[1].data) ? res[1].data : []);
+    setLoading(false);
+  }, []);
+  React.useEffect(function () {
+    load(false);
+    var iv = setInterval(function () { load(true); }, 60000);
+    return function () { clearInterval(iv); };
+  }, [load]);
+
+  const sel = leads.find(function (l) { return l.id === selId; }) || null;
+  const active = leads.filter(function (l) { return l.status !== "cancelled"; });
+  const isTodayLead = function (l) {
+    if (l.status === "cancelled") return false;
+    var appt = l.appointment_date || (l.status === "new" || l.status === "contacted" ? l.preferred_date : null);
+    if (appt === today) return true;
+    return l.privilege === "free_3day" && l.first_visit_date && l.expires_on && today >= l.first_visit_date && today <= l.expires_on;
+  };
+  const todayList = active.filter(isTodayLead);
+  const newList = active.filter(function (l) { return l.status === "new"; });
+  const dueList = active.filter(function (l) { return (l.outcome === "pending" || l.outcome === "thinking") && l.next_follow_up && l.next_follow_up <= today; });
+  const missedList = active.filter(function (l) { return l.status === "confirmed" && l.appointment_date && l.appointment_date < today && !(l.visits_used > 0); });
+  const noOutcome = active.filter(function (l) { return l.visits_used > 0 && l.outcome === "pending" && !l.next_follow_up; });
+
+  const tabBtn = function (id, label, badge) {
+    var act = tab === id;
+    return h("button", { key: id, onClick: function () { setTab(id); }, style: { padding: "8px 12px", borderRadius: 20, border: "1px solid " + (act ? C.orange : C.border), background: act ? C.oM : "transparent", color: act ? C.orange : C.sub, fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: FONT, whiteSpace: "nowrap" } }, label, badge ? h("span", { style: { marginLeft: 6, background: C.red, color: "#fff", borderRadius: 10, padding: "0 6px", fontSize: 10 } }, badge) : null);
+  };
+
+  const leadCard = function (l, extra) {
+    var st = TRIAL_STATUS[l.status] || [l.status, "#8B949E"];
+    var oc = TRIAL_OUTCOME[l.outcome] || TRIAL_OUTCOME.pending;
+    var src = TRIAL_SOURCES.find(function (s) { return s[0] === l.source; });
+    var prv = TRIAL_PRIVS.find(function (s) { return s[0] === l.privilege; });
+    return h("div", { key: l.id, onClick: function () { setSelId(l.id); }, style: { background: C.surf, border: "1px solid " + C.border, borderRadius: 14, padding: 12, marginBottom: 8, cursor: "pointer" } },
+      h("div", { style: { display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" } },
+        h("div", { style: { minWidth: 0 } },
+          h("div", { style: { fontWeight: 800, color: C.text, fontSize: 15 } }, (l.nickname || "-") + " ", h("span", { style: { fontWeight: 500, color: C.sub, fontSize: 12.5 } }, "(" + l.first_name + " " + l.last_name + ")")),
+          h("div", { style: { fontSize: 12, color: C.muted, marginTop: 3 } }, "📞 " + l.phone + " · " + (TRIAL_SERVICE[l.service] || l.service))),
+        h(TrialPill, { text: st[0], color: st[1] })),
+      h("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 } },
+        h(TrialPill, { text: l.appointment_date ? "📌 นัด " + trialFmtDate(l.appointment_date) + " " + (l.appointment_time || "") : "🗓️ สะดวก " + trialFmtDate(l.preferred_date) + " " + (l.preferred_time || ""), color: C.blue }),
+        src ? h(TrialPill, { text: src[1], color: C.teal }) : h(TrialPill, { text: "ยังไม่ระบุช่องทาง", color: C.amber }),
+        prv ? h(TrialPill, { text: prv[1] + (l.privilege === "free_3day" && l.expires_on ? " ถึง " + trialFmtDate(l.expires_on) : l.privilege === "free_1" ? " (" + (l.visits_used || 0) + "/1)" : ""), color: C.purple }) : null,
+        l.trainer_name ? h(TrialPill, { text: "🏋️ " + l.trainer_name, color: C.green }) : null,
+        l.visits_used > 0 ? h(TrialPill, { text: oc[0], color: oc[1] }) : null,
+        l.call_attempts > 0 ? h(TrialPill, { text: "โทรแล้ว " + l.call_attempts + " ครั้ง", color: "#8B949E" }) : null),
+      extra || null);
+  };
+
+  const quickCheckin = async function (l, e) {
+    e.stopPropagation();
+    if (!l.privilege || !l.trainer_id) { setSelId(l.id); showToast("กรุณาเลือกสิทธิ์และเทรนเนอร์ก่อนเช็คอิน", "err"); return; }
+    if (!window.confirm("ยืนยัน " + l.nickname + " มาทดลองวันนี้ (เทรนเนอร์: " + (l.trainer_name || "-") + ")?")) return;
+    var r = await trialRpc("rpc_trial_checkin", { p_id: l.id, p_trainer_id: null, p_actor: actor });
+    if (!r.ok || !r.data || !r.data.ok) { showToast((r.data && r.data.error) || r.error || "เช็คอินไม่สำเร็จ", "err"); return; }
+    showToast("✅ บันทึกการมาทดลองแล้ว");
+    load(true);
+  };
+
+  const section = function (title, list, emptyText, extraFn) {
+    return h("div", { style: { marginBottom: 16 } },
+      h("div", { style: { fontWeight: 800, color: C.text, fontSize: 14, margin: "6px 2px 8px" } }, title + " (" + list.length + ")"),
+      list.length === 0 ? h("div", { style: { fontSize: 12.5, color: C.muted, padding: "10px 4px" } }, emptyText) : list.map(function (l) { return leadCard(l, extraFn ? extraFn(l) : null); }));
+  };
+
+  // filters for list tab
+  const counts = {};
+  leads.forEach(function (l) { counts[l.status] = (counts[l.status] || 0) + 1; });
+  const qn = q.trim().toLowerCase();
+  const qd = q.replace(/\D/g, "");
+  const listFiltered = leads.filter(function (l) {
+    if (statusF === "all" ? l.status === "cancelled" : l.status !== statusF) return false;
+    if (!qn) return true;
+    return (String(l.nickname || "") + " " + l.first_name + " " + l.last_name).toLowerCase().indexOf(qn) >= 0 || (qd.length >= 3 && String(l.phone || "").indexOf(qd.replace(/^66/, "0")) >= 0) || (qd.length >= 3 && String(l.phone || "").indexOf(qd) >= 0);
+  });
+
+  // stats
+  const monthLeads = leads.filter(function (l) { return String(new Date(l.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" })).slice(0, 7) === month; });
+  const agg = function (list) {
+    var reg = list.length, cancel = list.filter(function (l) { return l.status === "cancelled"; }).length;
+    var contacted = list.filter(function (l) { return l.call_attempts > 0 || ["contacted", "confirmed", "attended", "no_show"].indexOf(l.status) >= 0; }).length;
+    var att = list.filter(function (l) { return l.visits_used > 0; }).length;
+    var sold = list.filter(function (l) { return l.outcome === "sold"; }).length;
+    var rev = list.reduce(function (s, l) { return s + (l.outcome === "sold" ? Number(l.sale_amount) || 0 : 0); }, 0);
+    return { reg: reg, cancel: cancel, contacted: contacted, att: att, sold: sold, rev: rev, conv: att ? Math.round(sold * 100 / att) : 0, show: reg - cancel ? Math.round(att * 100 / (reg - cancel)) : 0 };
+  };
+  const exportCsv = function () {
+    try {
+      var cols = ["created_at", "nickname", "first_name", "last_name", "phone", "service", "preferred_date", "preferred_time", "heard_from", "source", "privilege", "status", "appointment_date", "appointment_time", "trainer_name", "call_attempts", "visits_used", "first_visit_date", "expires_on", "outcome", "package_sold", "sale_amount", "outcome_note", "next_follow_up", "goal", "health_note", "admin_note"];
+      var esc = function (v) { var s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      var csv = "\uFEFF" + cols.join(",") + "\n" + monthLeads.map(function (l) { return cols.map(function (c) { return esc(l[c]); }).join(","); }).join("\n");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "apex-trials-" + month + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { showToast("ส่งออกไม่สำเร็จ", "err"); }
+  };
+  const statBox = function (label, val, color) {
+    return h("div", { key: label, style: { flex: "1 1 30%", minWidth: 92, background: C.surf, border: "1px solid " + C.border, borderRadius: 12, padding: "10px 8px", textAlign: "center" } },
+      h("div", { style: { fontSize: 20, fontWeight: 900, color: color || C.text } }, val), h("div", { style: { fontSize: 11, color: C.muted, marginTop: 2 } }, label));
+  };
+  const tableRows = function (groups) {
+    return h("div", { style: { background: C.surf, border: "1px solid " + C.border, borderRadius: 12, overflow: "hidden", marginBottom: 14 } },
+      h("div", { style: { display: "grid", gridTemplateColumns: "1.6fr .8fr .8fr .8fr .9fr 1.1fr", padding: "8px 10px", fontSize: 11, fontWeight: 800, color: C.sub, borderBottom: "1px solid " + C.border } }, h("div", null, ""), h("div", null, "ลงทะเบียน"), h("div", null, "มาจริง"), h("div", null, "ปิดได้"), h("div", null, "Conv."), h("div", null, "ยอด (฿)")),
+      groups.map(function (g) {
+        var a = agg(g[1]);
+        return h("div", { key: g[0], style: { display: "grid", gridTemplateColumns: "1.6fr .8fr .8fr .8fr .9fr 1.1fr", padding: "8px 10px", fontSize: 12.5, color: C.text, borderBottom: "1px solid " + C.border } },
+          h("div", { style: { fontWeight: 700 } }, g[0]), h("div", null, a.reg), h("div", null, a.att), h("div", { style: { color: C.green, fontWeight: 800 } }, a.sold), h("div", null, a.conv + "%"), h("div", null, a.rev.toLocaleString()));
+      }));
+  };
+
+  // trainers tab
+  const [newTrainer, setNewTrainer] = React.useState("");
+  const saveTrainer = async function (id, name, isActive) {
+    var r = await trialRpc("rpc_trial_trainer_upsert", { p_id: id, p_name: name, p_is_active: isActive });
+    if (!r.ok || !r.data || !r.data.ok) { showToast((r.data && r.data.error) || r.error || "บันทึกไม่สำเร็จ", "err"); return false; }
+    showToast("บันทึกเทรนเนอร์แล้ว"); load(true); return true;
+  };
+
+  let body;
+  if (loading) body = h("div", { style: { textAlign: "center", padding: 40, color: C.muted } }, "⏳ กำลังโหลด...");
+  else if (loadErr) body = h("div", { style: { textAlign: "center", padding: 30 } }, h("div", { style: { color: C.red, fontWeight: 700 } }, "⚠️ " + loadErr), h("button", { onClick: function () { load(false); }, style: { marginTop: 12, padding: "10px 18px", borderRadius: 10, border: "none", background: C.orange, color: "#fff", fontFamily: FONT, fontWeight: 700, cursor: "pointer" } }, "ลองใหม่"));
+  else if (tab === "today") body = h("div", null,
+    h("div", { style: { fontSize: 12, color: C.muted, marginBottom: 8 } }, "นัดทดลองวันนี้ " + trialFmtDate(today) + " และลูกค้าที่อยู่ในช่วงสิทธิ์ 3 วัน — กด \"มาแล้ว\" เมื่อลูกค้ามาถึง"),
+    section("📍 ลูกค้าทดลองวันนี้", todayList, "ไม่มีนัดทดลองวันนี้", function (l) {
+      return h("div", { style: { display: "flex", gap: 8, marginTop: 10 } },
+        h("a", { href: "tel:" + l.phone, onClick: function (e) { e.stopPropagation(); }, style: { flex: 1, textAlign: "center", padding: "9px 0", borderRadius: 10, border: "1px solid " + C.border, color: C.text, fontWeight: 700, fontSize: 13, textDecoration: "none" } }, "📞 โทร"),
+        h("button", { onClick: function (e) { quickCheckin(l, e); }, style: { flex: 2, padding: "9px 0", borderRadius: 10, border: "none", background: C.green, color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: FONT } }, "✅ มาแล้ว"));
+    }));
+  else if (tab === "follow") body = h("div", null,
+    section("📞 รอโทรคอนเฟิร์ม (ลงทะเบียนใหม่)", newList, "ไม่มีรายการใหม่"),
+    section("🔔 ถึงกำหนดติดตามผล", dueList, "ไม่มีรายการที่ต้องติดตามวันนี้"),
+    section("📝 มาทดลองแล้วแต่ยังไม่ลงผล", noOutcome, "ลงผลครบแล้ว"),
+    section("⏳ เลยวันนัดแต่ยังไม่มา", missedList, "ไม่มี"));
+  else if (tab === "list") body = h("div", null,
+    h("input", { style: trialInputStyle({ marginBottom: 10 }), placeholder: "🔍 ค้นหาชื่อ / ชื่อเล่น / เบอร์โทร", value: q, onChange: function (e) { setQ(e.target.value); } }),
+    h("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 6 } },
+      [["all", "ทั้งหมด (" + leads.filter(function (l) { return l.status !== "cancelled"; }).length + ")"]].concat(Object.keys(TRIAL_STATUS).map(function (k) { return [k, TRIAL_STATUS[k][0] + " (" + (counts[k] || 0) + ")"]; })).map(function (s) {
+        var act = statusF === s[0];
+        return h("button", { key: s[0], onClick: function () { setStatusF(s[0]); }, style: { padding: "6px 10px", borderRadius: 16, border: "1px solid " + (act ? C.orange : C.border), background: act ? C.oM : "transparent", color: act ? C.orange : C.sub, fontSize: 11.5, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", fontFamily: FONT } }, s[1]);
+      })),
+    listFiltered.length === 0 ? h("div", { style: { textAlign: "center", color: C.muted, padding: 30, fontSize: 13 } }, "ไม่พบรายการ") : listFiltered.slice(0, 200).map(function (l) { return leadCard(l); }));
+  else if (tab === "stats") {
+    var a = agg(monthLeads);
+    var bySource = TRIAL_SOURCES.map(function (s) { return [s[1], monthLeads.filter(function (l) { return l.source === s[0]; })]; }).concat([["ยังไม่ระบุ", monthLeads.filter(function (l) { return !l.source; })]]).filter(function (g) { return g[1].length > 0; });
+    var byTrainer = trainers.map(function (t) { return ["🏋️ " + t.name, monthLeads.filter(function (l) { return l.trainer_id === t.id; })]; }).filter(function (g) { return g[1].length > 0; });
+    body = h("div", null,
+      h("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 12 } },
+        h("input", { type: "month", value: month, onChange: function (e) { setMonth(e.target.value || trialToday().slice(0, 7)); }, style: trialInputStyle({ flex: 1 }) }),
+        h("button", { onClick: exportCsv, style: { padding: "10px 14px", borderRadius: 10, border: "1px solid " + C.border, background: C.surfUp, color: C.text, fontWeight: 700, fontFamily: FONT, cursor: "pointer", whiteSpace: "nowrap" } }, "⬇️ CSV")),
+      h("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 } },
+        statBox("ลงทะเบียน", a.reg), statBox("ติดต่อได้", a.contacted, C.amber), statBox("มาทดลองจริง", a.att, C.blue),
+        statBox("ปิดการขาย", a.sold, C.green), statBox("อัตรามาจริง", a.show + "%"), statBox("Conv. (มา→ซื้อ)", a.conv + "%", C.green),
+        statBox("ยอดขาย (฿)", a.rev.toLocaleString(), C.green), statBox("ยกเลิก", a.cancel, C.red)),
+      h("div", { style: { fontWeight: 800, color: C.text, margin: "4px 2px 8px" } }, "📊 แยกตามช่องทาง"),
+      bySource.length ? tableRows(bySource) : h("div", { style: { color: C.muted, fontSize: 12.5, marginBottom: 14 } }, "ยังไม่มีข้อมูล"),
+      h("div", { style: { fontWeight: 800, color: C.text, margin: "4px 2px 8px" } }, "🏋️ แยกตามเทรนเนอร์"),
+      byTrainer.length ? tableRows(byTrainer) : h("div", { style: { color: C.muted, fontSize: 12.5 } }, "ยังไม่มีข้อมูล"));
+  } else if (tab === "trainers") body = h("div", null,
+    h("div", { style: { display: "flex", gap: 8, marginBottom: 12 } },
+      h("input", { style: trialInputStyle({ flex: 1 }), placeholder: "ชื่อเทรนเนอร์ใหม่ เช่น PT Ploy", value: newTrainer, maxLength: 60, onChange: function (e) { setNewTrainer(e.target.value); } }),
+      h("button", { onClick: async function () { if (!newTrainer.trim()) return; if (await saveTrainer(null, newTrainer.trim(), true)) setNewTrainer(""); }, style: { padding: "0 16px", borderRadius: 10, border: "none", background: C.orange, color: "#fff", fontWeight: 800, fontFamily: FONT, cursor: "pointer" } }, "+ เพิ่ม")),
+    trainers.map(function (t) {
+      return h("div", { key: t.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: C.surf, border: "1px solid " + C.border, borderRadius: 12, marginBottom: 8, opacity: t.is_active ? 1 : 0.55 } },
+        h("div", { style: { flex: 1, fontWeight: 700, color: C.text } }, "🏋️ " + t.name + (t.is_active ? "" : " (ปิดใช้งาน)")),
+        h("button", { onClick: function () { var n = window.prompt("แก้ไขชื่อเทรนเนอร์", t.name); if (n && n.trim() && n.trim() !== t.name) saveTrainer(t.id, n.trim(), t.is_active); }, style: { padding: "6px 10px", borderRadius: 8, border: "1px solid " + C.border, background: "transparent", color: C.sub, fontFamily: FONT, cursor: "pointer", fontSize: 12 } }, "แก้ชื่อ"),
+        h("button", { onClick: function () { saveTrainer(t.id, t.name, !t.is_active); }, style: { padding: "6px 10px", borderRadius: 8, border: "none", background: t.is_active ? C.rM : C.gM, color: t.is_active ? C.red : C.green, fontFamily: FONT, cursor: "pointer", fontSize: 12, fontWeight: 700 } }, t.is_active ? "ปิดใช้งาน" : "เปิดใช้งาน"));
+    }));
+
+  const followCount = newList.length + dueList.length + noOutcome.length + missedList.length;
+  return h("div", { style: { fontFamily: FONT } },
+    h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 } },
+      h("div", null, h("div", { style: { fontSize: 17, fontWeight: 900, color: C.text } }, "🎁 ทดลองเล่น (ลูกค้าใหม่)"), h("div", { style: { fontSize: 11.5, color: C.muted } }, "ลิงก์ลงทะเบียนสำหรับ Ads/QR: booking.apexfitness.co.th/?trial=1&src=ads")),
+      h("button", { onClick: function () { load(false); }, style: { padding: "7px 12px", borderRadius: 10, border: "1px solid " + C.border, background: "transparent", color: C.sub, fontFamily: FONT, cursor: "pointer", fontSize: 12 } }, "🔄")),
+    h("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 10, marginBottom: 6 } },
+      tabBtn("today", "📍 วันนี้", todayList.length), tabBtn("follow", "🔔 ติดตาม", followCount), tabBtn("list", "📋 รายการทั้งหมด"), tabBtn("stats", "📊 สรุปผล"), tabBtn("trainers", "🏋️ เทรนเนอร์")),
+    body,
+    sel && ReactDOM.createPortal(h(TrialLeadDetail, { lead: sel, trainers: trainers, actor: actor, isOwner: !!props.isOwner, showToast: showToast, onClose: function () { setSelId(null); }, onChanged: function () { load(true); } }), document.body));
+}
+
+function TrialLeadDetail(props) {
+  const h = React.createElement;
+  const l = props.lead;
+  const showToast = props.showToast;
+  const today = trialToday();
+  const init = function () {
+    return { source: l.source || "", privilege: l.privilege || "", appointment_date: l.appointment_date || l.preferred_date || "", appointment_time: l.appointment_time || l.preferred_time || "", trainer_id: l.trainer_id || "", outcome: l.outcome || "pending", package_sold: l.package_sold || "", sale_amount: l.sale_amount == null ? "" : String(l.sale_amount), outcome_note: l.outcome_note || "", next_follow_up: l.next_follow_up || "", admin_note: l.admin_note || "" };
+  };
+  const [f, setF] = React.useState(init);
+  const [busy, setBusy] = React.useState(false);
+  const [detail, setDetail] = React.useState({ visits: [], activity: [] });
+  const [callNote, setCallNote] = React.useState("");
+  const dirty = React.useRef({});
+  const lastId = React.useRef(l.id);
+  // Merge fresh server values without clobbering fields the staff is still editing
+  React.useEffect(function () {
+    var fresh = init();
+    if (lastId.current !== l.id) { lastId.current = l.id; dirty.current = {}; setF(fresh); return; }
+    setF(function (prev) { var n = Object.assign({}, fresh); Object.keys(dirty.current).forEach(function (k) { if (dirty.current[k]) n[k] = prev[k]; }); return n; });
+  }, [l.id, l.updated_at]);
+  const loadDetail = React.useCallback(async function () {
+    var r = await trialRpc("rpc_trial_detail", { p_id: l.id });
+    if (r.ok && r.data) setDetail({ visits: r.data.visits || [], activity: r.data.activity || [] });
+  }, [l.id]);
+  React.useEffect(function () { loadDetail(); }, [loadDetail, l.updated_at]);
+  const set = function (k, v) {
+    dirty.current[k] = true;
+    setF(function (p) { var n = Object.assign({}, p); n[k] = v; if (k === "source" && !p.privilege && TRIAL_DEFAULT_PRIV[v]) { n.privilege = TRIAL_DEFAULT_PRIV[v]; dirty.current.privilege = true; } return n; });
+  };
+
+  const run = async function (rpc, args, okMsg) {
+    if (busy) return false;
+    setBusy(true);
+    var r = await trialRpc(rpc, args);
+    setBusy(false);
+    if (!r.ok || !r.data || r.data.ok === false) { showToast((r.data && r.data.error) || r.error || "บันทึกไม่สำเร็จ", "err"); return false; }
+    if (okMsg) showToast(okMsg);
+    props.onChanged(); loadDetail();
+    return true;
+  };
+  const save = function (keys, extra, msg) {
+    var patch = {};
+    keys.forEach(function (k) { patch[k] = f[k]; });
+    if (patch.sale_amount !== undefined && patch.sale_amount !== "" && isNaN(Number(patch.sale_amount))) { showToast("ยอดเงินไม่ถูกต้อง", "err"); return Promise.resolve(false); }
+    var allKeys = Object.keys(patch).concat(Object.keys(extra || {}));
+    return run("rpc_trial_update", { p_id: l.id, p_patch: Object.assign(patch, extra || {}), p_actor: props.actor }, msg === null ? null : (msg || "บันทึกแล้ว")).then(function (ok) {
+      if (ok) allKeys.forEach(function (k) { delete dirty.current[k]; });
+      return ok;
+    });
+  };
+  const checkin = function () {
+    if (!f.privilege) { showToast("กรุณาเลือกและบันทึกสิทธิ์ก่อน", "err"); return; }
+    if (!f.trainer_id) { showToast("กรุณาเลือกเทรนเนอร์ผู้ดูแล", "err"); return; }
+    if (!window.confirm("ยืนยันลูกค้ามาทดลองวันนี้ (" + trialFmtDate(today) + ")?")) return;
+    (async function () {
+      if (f.privilege !== (l.privilege || "") || f.trainer_id !== (l.trainer_id || "") || f.source !== (l.source || "")) {
+        var ok = await save(["source", "privilege", "trainer_id"], null, null);
+        if (!ok) return;
+      }
+      run("rpc_trial_checkin", { p_id: l.id, p_trainer_id: f.trainer_id || null, p_actor: props.actor }, "✅ บันทึกการมาทดลองแล้ว");
+    })();
+  };
+
+  const st = TRIAL_STATUS[l.status] || [l.status, "#8B949E"];
+  const box = function (title, children) {
+    return h("div", { style: { background: C.surfUp, border: "1px solid " + C.border, borderRadius: 14, padding: 12, marginTop: 12 } }, h("div", { style: { fontWeight: 800, color: C.text, fontSize: 13.5, marginBottom: 4 } }, title), children);
+  };
+  const btn = function (label, onClick, bg, color, extra) {
+    return h("button", { onClick: onClick, disabled: busy, style: Object.assign({ padding: "10px 12px", borderRadius: 10, border: "none", background: bg || C.orange, color: color || "#fff", fontWeight: 800, fontFamily: FONT, fontSize: 13, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }, extra || {}) }, label);
+  };
+  const row = function (k, v) { return h("div", { style: { display: "flex", gap: 8, fontSize: 12.5, padding: "3px 0" } }, h("div", { style: { width: 110, color: C.muted, flexShrink: 0 } }, k), h("div", { style: { color: C.text, wordBreak: "break-word" } }, v || "-")); };
+  const selectEl = function (key, opts, placeholder) {
+    return h("select", { style: trialInputStyle(), value: f[key], onChange: function (e) { set(key, e.target.value); } }, placeholder === false ? null : h("option", { value: "" }, placeholder || "— เลือก —"), opts.map(function (o) { return h("option", { key: o[0], value: o[0] }, o[1]); }));
+  };
+  const trainerOpts = props.trainers.filter(function (t) { return t.is_active || t.id === l.trainer_id; }).map(function (t) { return [t.id, t.name]; });
+  var privInfo = "ยังไม่ได้เลือกสิทธิ์";
+  if (l.privilege === "free_1") privInfo = "ทดลองฟรี 1 ครั้ง — ใช้ไปแล้ว " + (l.visits_used || 0) + "/1" + ((l.visits_used || 0) >= 1 ? " (ครบสิทธิ์)" : "");
+  if (l.privilege === "free_3day") privInfo = l.first_visit_date ? "ทดลองฟรี 3 วัน: " + trialFmtDate(l.first_visit_date) + " – " + trialFmtDate(l.expires_on) + " · มาแล้ว " + (l.visits_used || 0) + " วัน" + (today > l.expires_on ? " (หมดสิทธิ์)" : "") : "ทดลองฟรี 3 วัน — เริ่มนับวันแรกที่มา";
+
+  return h("div", { style: { position: "fixed", inset: 0, zIndex: 320, background: "rgba(0,0,0,.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }, onClick: props.onClose },
+    h("div", { onClick: function (e) { e.stopPropagation(); }, style: { background: C.surf, borderRadius: 20, padding: 18, width: "100%", maxWidth: 480, maxHeight: "92vh", overflowY: "auto", border: "1px solid " + C.border, fontFamily: FONT } },
+      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 } },
+        h("div", null,
+          h("div", { style: { fontSize: 19, fontWeight: 900, color: C.text } }, l.nickname),
+          h("div", { style: { fontSize: 13, color: C.sub } }, l.first_name + " " + l.last_name),
+          h("div", { style: { marginTop: 6 } }, h(TrialPill, { text: st[0], color: st[1] }))),
+        h("button", { onClick: props.onClose, style: { background: "none", border: "none", color: C.muted, fontSize: 24, cursor: "pointer", lineHeight: 1 } }, "×")),
+      h("div", { style: { display: "flex", gap: 8, marginTop: 12 } },
+        h("a", { href: "tel:" + l.phone, style: { flex: 1, textAlign: "center", padding: "11px 0", borderRadius: 12, background: C.green, color: "#fff", fontWeight: 800, textDecoration: "none", fontSize: 14 } }, "📞 โทร " + l.phone),
+        h("button", { onClick: function () { try { navigator.clipboard.writeText(l.phone); showToast("คัดลอกเบอร์แล้ว"); } catch (e) {} }, style: { padding: "0 14px", borderRadius: 12, border: "1px solid " + C.border, background: "transparent", color: C.sub, fontFamily: FONT, cursor: "pointer" } }, "📋")),
+      box("📝 ข้อมูลที่ลูกค้ากรอก", h("div", null,
+        row("บริการ", TRIAL_SERVICE[l.service] || l.service), row("วัน/เวลาสะดวก", trialFmtDate(l.preferred_date) + " " + (l.preferred_time || "")),
+        row("เป้าหมาย", l.goal), row("สุขภาพ/บาดเจ็บ", l.health_note), row("รู้จักจาก", l.heard_from),
+        row("ยินยอมเทรนเนอร์", l.trainer_consent ? "✅ ยินยอม" : "—"), row("ลงทะเบียนเมื่อ", trialFmtDateTime(l.created_at)))),
+      box("1️⃣ ช่องทาง & สิทธิ์ที่ได้รับ", h("div", null,
+        h(TrialLabel, null, "ลูกค้ามาจากช่องทาง"), selectEl("source", TRIAL_SOURCES),
+        h(TrialLabel, null, "สิทธิ์ทดลอง"), selectEl("privilege", TRIAL_PRIVS),
+        h("div", { style: { marginTop: 10 } }, btn("บันทึกช่องทาง/สิทธิ์", function () { save(["source", "privilege"]); }, C.blue)))),
+      box("2️⃣ โทรคอนเฟิร์ม", h("div", null,
+        h("div", { style: { fontSize: 12, color: C.muted } }, "โทรแล้ว " + (l.call_attempts || 0) + " ครั้ง" + (l.last_contact_at ? " · ล่าสุด " + trialFmtDateTime(l.last_contact_at) : "")),
+        h("input", { style: trialInputStyle({ marginTop: 8 }), placeholder: "บันทึกการโทร (ไม่บังคับ)", value: callNote, maxLength: 500, onChange: function (e) { setCallNote(e.target.value); } }),
+        h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 8 } },
+          Object.keys(TRIAL_CALL).map(function (k) {
+            return h("button", { key: k, disabled: busy, onClick: async function () { if (await run("rpc_trial_log_call", { p_id: l.id, p_result: k, p_note: callNote, p_actor: props.actor }, "บันทึกการโทรแล้ว")) setCallNote(""); }, style: { padding: "9px 6px", borderRadius: 10, border: "1px solid " + C.border, background: C.surf, color: C.text, fontFamily: FONT, fontWeight: 700, fontSize: 12.5, cursor: "pointer" } }, TRIAL_CALL[k]);
+          })))),
+      box("3️⃣ นัดหมาย & เทรนเนอร์ผู้ดูแล", h("div", null,
+        h("div", { style: { display: "flex", gap: 8 } },
+          h("div", { style: { flex: 1 } }, h(TrialLabel, null, "วันนัด"), h("input", { type: "date", style: trialInputStyle(), value: f.appointment_date, onChange: function (e) { set("appointment_date", e.target.value); } })),
+          h("div", { style: { flex: 1 } }, h(TrialLabel, null, "เวลา"), h("input", { type: "time", style: trialInputStyle(), value: f.appointment_time, onChange: function (e) { set("appointment_time", e.target.value); } }))),
+        h(TrialLabel, null, "เทรนเนอร์ที่ดูแลประกบ"), selectEl("trainer_id", trainerOpts, "— เลือกเทรนเนอร์ —"),
+        h("div", { style: { display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" } },
+          btn("📌 บันทึกนัด & คอนเฟิร์ม", function () {
+            if (!f.appointment_date || !f.trainer_id) { showToast("กรุณาเลือกวันนัดและเทรนเนอร์", "err"); return; }
+            save(["appointment_date", "appointment_time", "trainer_id", "source", "privilege"], (l.visits_used || 0) > 0 ? {} : { status: "confirmed" }, "คอนเฟิร์มนัดแล้ว");
+          }, C.purple)))),
+      box("4️⃣ การมาทดลอง", h("div", null,
+        h("div", { style: { fontSize: 12.5, color: C.text, marginBottom: 8 } }, "🎟️ " + privInfo),
+        detail.visits.length > 0 && h("div", { style: { marginBottom: 8 } }, detail.visits.map(function (v) {
+          return h("div", { key: v.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, padding: "6px 0", borderBottom: "1px dashed " + C.border, color: C.text } },
+            h("span", null, "✅ " + trialFmtDate(v.visit_date) + " · " + (v.trainer_name || "-") + " · โดย " + (v.checked_in_by || "-")),
+            h("button", { onClick: function () { if (window.confirm("ยกเลิกการเช็คอินวันที่ " + trialFmtDate(v.visit_date) + "?")) run("rpc_trial_undo_visit", { p_visit_id: v.id, p_actor: props.actor }, "ยกเลิกเช็คอินแล้ว"); }, style: { background: "none", border: "none", color: C.red, cursor: "pointer", fontSize: 11.5, fontFamily: FONT } }, "ยกเลิก"));
+        })),
+        h("div", { style: { display: "flex", gap: 8 } },
+          btn("✅ ลูกค้ามาแล้ว (วันนี้)", checkin, C.green, "#fff", { flex: 2 }),
+          l.status !== "attended" && btn("❌ ไม่มาตามนัด", function () { if (window.confirm("บันทึกว่าลูกค้าไม่มาตามนัด?")) run("rpc_trial_update", { p_id: l.id, p_patch: { status: "no_show", next_follow_up: today }, p_actor: props.actor }, "บันทึกแล้ว"); }, C.rM, C.red, { flex: 1 })))),
+      box("5️⃣ ผลลัพธ์ & Follow-up", h("div", null,
+        h(TrialLabel, null, "ผลการปิดการขาย"), selectEl("outcome", Object.keys(TRIAL_OUTCOME).map(function (k) { return [k, TRIAL_OUTCOME[k][0]]; }), false),
+        f.outcome === "sold" && h("div", { style: { display: "flex", gap: 8 } },
+          h("div", { style: { flex: 2 } }, h(TrialLabel, null, "แพ็กเกจที่ซื้อ"), h("input", { style: trialInputStyle(), value: f.package_sold, maxLength: 100, placeholder: "เช่น รายเดือน 3 เดือน / PT 10 ครั้ง", onChange: function (e) { set("package_sold", e.target.value); } })),
+          h("div", { style: { flex: 1 } }, h(TrialLabel, null, "ยอด (บาท)"), h("input", { style: trialInputStyle(), inputMode: "decimal", value: f.sale_amount, onChange: function (e) { set("sale_amount", e.target.value.replace(/[^0-9.]/g, "")); } }))),
+        h(TrialLabel, null, "บันทึกผล / เหตุผล"),
+        h("textarea", { style: trialInputStyle({ minHeight: 56, resize: "vertical" }), maxLength: 1000, value: f.outcome_note, placeholder: "เช่น ลูกค้าสนใจ PT แต่ขอเช็คงบก่อน", onChange: function (e) { set("outcome_note", e.target.value); } }),
+        h(TrialLabel, null, "วันนัดติดตามผลครั้งถัดไป"),
+        h("div", { style: { display: "flex", gap: 6 } },
+          h("input", { type: "date", style: trialInputStyle({ flex: 1 }), value: f.next_follow_up, onChange: function (e) { set("next_follow_up", e.target.value); } }),
+          [1, 3, 7].map(function (n) { return h("button", { key: n, onClick: function () { set("next_follow_up", trialAddDays(today, n)); }, style: { padding: "0 10px", borderRadius: 10, border: "1px solid " + C.border, background: C.surf, color: C.sub, fontFamily: FONT, cursor: "pointer", fontSize: 12 } }, "+" + n + "ว."); }),
+          h("button", { onClick: function () { set("next_follow_up", ""); }, style: { padding: "0 10px", borderRadius: 10, border: "1px solid " + C.border, background: C.surf, color: C.muted, fontFamily: FONT, cursor: "pointer", fontSize: 12 } }, "ล้าง")),
+        h(TrialLabel, null, "โน้ตภายใน (staff)"),
+        h("textarea", { style: trialInputStyle({ minHeight: 48, resize: "vertical" }), maxLength: 1000, value: f.admin_note, onChange: function (e) { set("admin_note", e.target.value); } }),
+        h("div", { style: { marginTop: 10 } }, btn("💾 บันทึกผล & Follow-up", function () {
+          var keys = ["outcome", "package_sold", "sale_amount", "outcome_note", "next_follow_up", "admin_note"];
+          var extra = (f.outcome === "sold" || f.outcome === "not_sold") && f.next_follow_up === (l.next_follow_up || "") ? { next_follow_up: "" } : {};
+          save(keys, extra, "บันทึกผลแล้ว");
+        }, C.orange, "#fff", { width: "100%" })))),
+      box("🕘 ประวัติการดำเนินการ", h("div", { style: { maxHeight: 180, overflowY: "auto" } },
+        detail.activity.length === 0 ? h("div", { style: { fontSize: 12, color: C.muted } }, "—") : detail.activity.map(function (a, i) {
+          var act = a.action === "registered" ? "ลงทะเบียน" : a.action === "checkin" ? "เช็คอินมาทดลอง" : a.action === "undo_checkin" ? "ยกเลิกเช็คอิน" : a.action.indexOf("call:") === 0 ? "โทร: " + (TRIAL_CALL[a.action.slice(5)] || a.action.slice(5)) : "แก้ไขข้อมูล";
+          return h("div", { key: i, style: { fontSize: 12, padding: "5px 0", borderBottom: "1px dashed " + C.border, color: C.text } },
+            h("span", { style: { color: C.muted } }, trialFmtDateTime(a.created_at) + " · " + (a.actor || "-") + " — "), act, a.note && a.action !== "updated" ? h("span", { style: { color: C.sub } }, " · " + a.note) : null);
+        }))),
+      h("div", { style: { display: "flex", gap: 8, marginTop: 14 } },
+        l.status !== "cancelled"
+          ? btn("🚫 ยกเลิกรายการ", function () { if (window.confirm("ยกเลิกรายการนี้? (ลูกค้าจะสามารถลงทะเบียนใหม่ได้)")) run("rpc_trial_update", { p_id: l.id, p_patch: { status: "cancelled" }, p_actor: props.actor }, "ยกเลิกแล้ว"); }, C.surfUp, C.sub, { flex: 1, border: "1px solid " + C.border })
+          : btn("♻️ เปิดรายการอีกครั้ง", function () { run("rpc_trial_update", { p_id: l.id, p_patch: { status: (l.visits_used || 0) > 0 ? "attended" : "new" }, p_actor: props.actor }, "เปิดรายการแล้ว"); }, C.surfUp, C.sub, { flex: 1, border: "1px solid " + C.border }),
+        props.isOwner && btn("🗑️ ลบถาวร", function () {
+          if (!window.confirm("ลบข้อมูลลูกค้า " + l.nickname + " ถาวร? (กู้คืนไม่ได้)")) return;
+          (async function () { if (await run("rpc_trial_delete", { p_id: l.id }, "ลบแล้ว")) props.onClose(); })();
+        }, C.rM, C.red, { flex: 1 }))));
+}
+// ════ [/Trial System] ════
 function LoginScreen({ onLogin, deviceId, members, onMembersUpdate, onGuestBooking, onLineLogin, lang, setLang, settings }) {
   const [C2, dark, toggleTheme] = useTheme();
   const [phone, setPhone] = useState("");
@@ -2712,7 +3221,7 @@ function LoginScreen({ onLogin, deviceId, members, onMembersUpdate, onGuestBooki
     )
   ) : null,
   /* @__PURE__ */ React.createElement("button", { onClick: loginWithPassword, disabled: pwLoading || !phone || (!isAdmin(phone.toLowerCase().trim()) && !password), style: { width: "100%", padding: "15px 0", marginTop: 16, background: !phone || !password || pwLoading ? "#374151" : C2.orange, border: "none", borderRadius: 14, color: "#fff", fontWeight: 800, fontSize: 16, cursor: !phone || !password || pwLoading ? "default" : "pointer", fontFamily: FONT, transition: "all .2s", boxShadow: !phone || !password || pwLoading ? "none" : "0 4px 16px rgba(249,115,22,.4)" } }, pwLoading ? _t("lgSigningIn") : _t("lgSignIn")),
-  /* @__PURE__ */ React.createElement(FirstTimeHelpModal, {setPassword: setPassword, setLoginMode: setLoginMode}),liffReady && /* @__PURE__ */ React.createElement("button", { onClick: handleLineLoginClick, disabled: lineLoading, style: { width: "100%", padding: "13px 0", marginTop: 14, background: "#06C755", border: "none", borderRadius: 14, color: "#fff", fontWeight: 700, fontSize: 14, cursor: lineLoading ? "default" : "pointer", fontFamily: FONT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, lineLoading ? "\u23F3..." : _t("lgLineBtn")), onGuestBooking && /* @__PURE__ */ React.createElement("button", { onClick: onGuestBooking, style: { width: "100%", padding: "12px 0", marginTop: 10, background: "transparent", border: `1.5px dashed ${C2.border}`, borderRadius: 14, color: C2.muted, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: FONT } }, _t("lgGuestBtn"))), step === "line_link_phone" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => { setStep("phone"); setLineProfile(null); setErr(""); }, style: { background: "none", border: "none", color: C2.muted, cursor: "pointer", fontSize: 13, marginBottom: 16, padding: 0, fontFamily: FONT } }, _t("lgBack")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: C2.text, marginBottom: 6 } }, "\u{1F517} \u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C2.muted, marginBottom: 18, lineHeight: 1.5 } }, "\u0E01\u0E23\u0E2D\u0E01\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E17\u0E35\u0E48\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E01\u0E31\u0E1A\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE \u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13"), inp(phone, setPhone, "tel", "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C", 10), /* @__PURE__ */ React.createElement(Btn, { label: loading ? "\u23F3..." : "\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE", onClick: linkLineAccount, disabled: loading || !phone })), ), /* @__PURE__ */ React.createElement("div", { id: "recaptcha-container", style: { position: "fixed", bottom: 0, right: 0 } })));
+  /* @__PURE__ */ React.createElement(FirstTimeHelpModal, {setPassword: setPassword, setLoginMode: setLoginMode}),liffReady && /* @__PURE__ */ React.createElement("button", { onClick: handleLineLoginClick, disabled: lineLoading, style: { width: "100%", padding: "13px 0", marginTop: 14, background: "#06C755", border: "none", borderRadius: 14, color: "#fff", fontWeight: 700, fontSize: 14, cursor: lineLoading ? "default" : "pointer", fontFamily: FONT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, lineLoading ? "\u23F3..." : _t("lgLineBtn")), onGuestBooking && /* @__PURE__ */ React.createElement("button", { onClick: onGuestBooking, style: { width: "100%", padding: "12px 0", marginTop: 10, background: "transparent", border: `1.5px dashed ${C2.border}`, borderRadius: 14, color: C2.muted, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: FONT } }, _t("lgGuestBtn")), /* [Trial] */ React.createElement(TrialRegisterButton, null)), step === "line_link_phone" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => { setStep("phone"); setLineProfile(null); setErr(""); }, style: { background: "none", border: "none", color: C2.muted, cursor: "pointer", fontSize: 13, marginBottom: 16, padding: 0, fontFamily: FONT } }, _t("lgBack")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: C2.text, marginBottom: 6 } }, "\u{1F517} \u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C2.muted, marginBottom: 18, lineHeight: 1.5 } }, "\u0E01\u0E23\u0E2D\u0E01\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E17\u0E35\u0E48\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E01\u0E31\u0E1A\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE \u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13"), inp(phone, setPhone, "tel", "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C", 10), /* @__PURE__ */ React.createElement(Btn, { label: loading ? "\u23F3..." : "\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE", onClick: linkLineAccount, disabled: loading || !phone })), ), /* @__PURE__ */ React.createElement("div", { id: "recaptcha-container", style: { position: "fixed", bottom: 0, right: 0 } })));
   const _pwCardStyle = { width: "100%", maxWidth: 380, background: dark ? "#18181B" : "#fff", borderRadius: 20, padding: 28, boxShadow: dark ? "none" : "0 4px 24px rgba(0,0,0,.06)", border: `1px solid ${dark ? "#27272A" : "#E5E7EB"}` };
   const _pwInputStyle = { width: "100%", padding: "14px 16px", background: dark ? "#09090B" : "#F8FAFC", border: `1.5px solid ${pwErr ? "#EF4444" : (dark ? "#3F3F46" : "#E5E7EB")}`, borderRadius: 12, color: dark ? "#fff" : "#111827", fontSize: 16, boxSizing: "border-box", outline: "none", fontFamily: FONT, marginBottom: 12 };
   const _pwBtnStyle = (disabled) => ({ width: "100%", padding: "15px 0", marginTop: 4, background: disabled ? "#374151" : "#F97316", border: "none", borderRadius: 14, color: "#fff", fontWeight: 800, fontSize: 16, cursor: disabled ? "default" : "pointer", fontFamily: FONT, transition: "all .2s" });
@@ -5649,6 +6158,16 @@ function App() {
   const isAdmin = isOwner || isStaff;
   const [staffPinModal, setStaffPinModal] = useState(false);
   const [headerClassMgmt, setHeaderClassMgmt] = useState(false); // [#4 2026-08-14] prominent header/settings class-mgmt button
+  // [Trial] new trial-lead badge for admin/staff nav
+  const [trialNewCount, setTrialNewCount] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let alive = true;
+    const tick = async () => { try { const r = await trialRpc("rpc_trial_count_new", {}); if (alive && r.ok) setTrialNewCount(Number(r.data) || 0); } catch (e) {} };
+    tick();
+    const iv = setInterval(tick, 60000);
+    return () => { alive = false; clearInterval(iv); };
+  }, [isAdmin]);
   const [staffPinForm, setStaffPinForm] = useState({ cur: "", new1: "", new2: "" });
   const [staffPinSaving, setStaffPinSaving] = useState(false);
   const changeStaffPin = useCallback(async () => {
@@ -5911,8 +6430,8 @@ const unreadCount = useMemo(() => cur ? (notifications || []).filter((n) => n.mi
     lang, setLang,
   }), showGuestFlow && /* @__PURE__ */ React.createElement(GuestBookingFlow, { sessions, settings, onSubmit: submitGuestBooking, onClose: () => setShowGuestFlow(false), showToast }));
   const USER_NAV = [{ id: "schedule", ic: NAV_ICONS.schedule, lb: t("schedule") }, { id: "myBookings", ic: NAV_ICONS.myBookings, lb: t("myBookings") }, { id: "checkin", ic: NAV_ICONS.checkin, lb: t("checkin") }, { id: "notifs", ic: NAV_ICONS.notifs, lb: t("notifs"), badge: unreadCount }, { id: "feedback", ic: NAV_ICONS.feedback, lb: t("feedback") }, { id: "profile", ic: NAV_ICONS.profile, lb: t("profile") }];
-  const OWNER_NAV = [{ id: "overview", ic: NAV_ICONS.overview, lb: t("overview") }, { id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }, { id: "notiflog", ic: NAV_ICONS.notiflog, lb: t("notiflog"), badge: notifLogBadge }, { id: "reports", ic: NAV_ICONS.reports, lb: t("reports") }, { id: "settings", ic: NAV_ICONS.settings, lb: t("settings") }, { id: "staffmgmt", ic: NAV_ICONS.staffmgmt, lb: t("staffmgmt") }];
-  const STAFF_NAV = [{ id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }];
+  const OWNER_NAV = [{ id: "overview", ic: NAV_ICONS.overview, lb: t("overview") }, { id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }, { id: "notiflog", ic: NAV_ICONS.notiflog, lb: t("notiflog"), badge: notifLogBadge }, { id: "reports", ic: NAV_ICONS.reports, lb: t("reports") }, { id: "settings", ic: NAV_ICONS.settings, lb: t("settings") }, { id: "staffmgmt", ic: NAV_ICONS.staffmgmt, lb: t("staffmgmt") }];
+  const STAFF_NAV = [{ id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }];
   const ADMIN_NAV = isOwner ? OWNER_NAV : STAFF_NAV;
   const NAV = isAdmin ? ADMIN_NAV : USER_NAV;
   const TITLE = { schedule: "\u0E15\u0E32\u0E23\u0E32\u0E07\u0E04\u0E25\u0E32\u0E2A", myBookings: "\u0E01\u0E32\u0E23\u0E08\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19", checkin: "\u0E40\u0E0A\u0E47\u0E04\u0E2D\u0E34\u0E19", notifs: "\u0E01\u0E32\u0E23\u0E41\u0E08\u0E49\u0E07\u0E40\u0E15\u0E37\u0E2D\u0E19", feedback: "\u0E41\u0E08\u0E49\u0E07/\u0E40\u0E2A\u0E19\u0E2D\u0E41\u0E19\u0E30", profile: "\u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C", overview: "Admin Dashboard", attend: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E40\u0E02\u0E49\u0E32\u0E23\u0E48\u0E27\u0E21", kiosk: "Kiosk \u0E2B\u0E19\u0E49\u0E32\u0E40\u0E04\u0E32\u0E19\u0E4C\u0E40\u0E15\u0E2D\u0E23\u0E4C", walkin: "Walk-in \u0E23\u0E32\u0E22\u0E04\u0E23\u0E31\u0E49\u0E07", members: "\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01", adminfeedback: "\u0E02\u0E49\u0E2D\u0E40\u0E2A\u0E19\u0E2D\u0E41\u0E19\u0E30/\u0E1B\u0E31\u0E0D\u0E2B\u0E32", notiflog: "LINE Notify Log", reports: "\u0E23\u0E32\u0E22\u0E07\u0E32\u0E19", settings: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E23\u0E30\u0E1A\u0E1A", expiring: "\u23F0 \u0E43\u0E01\u0E25\u0E49\u0E2B\u0E21\u0E14\u0E2D\u0E32\u0E22\u0E38", staffmgmt: "\u{1F9D1}\u200D\u{1F4BC} \u0E08\u0E31\u0E14\u0E01\u0E32\u0E23\u0E17\u0E35\u0E21\u0E07\u0E32\u0E19" };
@@ -5943,7 +6462,7 @@ const unreadCount = useMemo(() => cur ? (notifications || []).filter((n) => n.mi
           React.createElement("option", { value: "ko" }, "🇰🇷 한국어"),
           React.createElement("option", { value: "ja" }, "🇯🇵 日本語")
         ),
-        /* @__PURE__ */ React.createElement(ThemeToggle, { dark, toggle: toggleTheme, style: { padding: "4px 8px", fontSize: 11 } }), /* @__PURE__ */ React.createElement("button", { onClick: logout, style: { background: C2.surf, border: `1px solid ${C2.border}`, borderRadius: 9, padding: "5px 10px", color: C2.muted, fontSize: 12, cursor: "pointer", fontFamily: FONT } }, t("logout"))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 14px", paddingBottom: 90, minHeight: "calc(100vh - 56px)" } }, isAdmin ? /* @__PURE__ */ React.createElement(React.Fragment, null, view === "overview" && /* @__PURE__ */ React.createElement(AdminDashboard, { members, sessions, classes, guestBookings }), view === "attend" && /* @__PURE__ */ React.createElement(AdminAttendance, { sessions, members, guestBookings, onMark: markAtt, onPromoteWL: promoteWL, onAdminCancel: adminCancel, onAdminAddGuest: adminAddGuest, onRescheduleGuest: rescheduleGuest, onSaveOverride: saveSessionOverride, onAdminCancelGuest: adminCancelGuest, postAction, showToast }), view === "kiosk" && /* @__PURE__ */ React.createElement(KioskView, { members, sessions, onKioskBook: kioskBook, onKioskCheckin: kioskCheckin, showToast }), view === "walkin" && /* @__PURE__ */ React.createElement(AdminWalkIn, { guestBookings, onConfirm: confirmGuestPayment, showToast }), view === "members" && /* @__PURE__ */ React.createElement(AdminMembers, { members, sessions, settings, onSaveMember: saveMember, onUnlockDevice: unlockDevice, showToast, onUpdatePhone: updateMemberPhone, onKioskBook: kioskBook }), view === "expiring" && /* @__PURE__ */ React.createElement(AdminExpiringMembers, { members }), view === "adminfeedback" && /* @__PURE__ */ React.createElement(AdminFeedback, { feedback, onResolve: resolveFeedback, showToast }), view === "notiflog" && /* @__PURE__ */ React.createElement(AdminNotifLog, { notifications, members, checkinLog, onSeen: markNotifLogSeen }), view === "reports" && /* @__PURE__ */ React.createElement(AdminReports, { sessions, members, classes, showToast, postAction }), view === "settings" && /* @__PURE__ */ React.createElement(AdminSettings, { settings, onSave: saveSettings, members, onUnlockDevice: unlockDevice, showToast, onUploadImage: uploadImage, postAction, etiquetteRules, onSaveEtiquette: saveEtiquette, onOpenClassMgmt: () => setHeaderClassMgmt(true) }), view === "staffmgmt" && /* @__PURE__ */ React.createElement(AdminStaffManagement, { staff, postAction, showToast })) : /* @__PURE__ */ React.createElement(React.Fragment, null, view === "schedule" && /* @__PURE__ */ React.createElement(ScheduleView, { sessions, member: cur, settings, onBook: book, onWaitlist: joinWL, onCancel: cancel, onCancelWL: cancelWL, onToggleWlOptIn: toggleWlOptIn }), view === "myBookings" && /* @__PURE__ */ React.createElement(MyBookingsView, { sessions, member: cur, settings, onCancel: cancel, onCancelWL: cancelWL, onCheckin: checkin, pendingWL, onConfirmWL: confirmWLSpot, onDeclineWL: declineWLSpot }), view === "checkin" && /* @__PURE__ */ React.createElement(CheckinView, { sessions, member: cur, settings, onCheckin: checkin, showToast }), view === "notifs" && /* @__PURE__ */ React.createElement(NotificationsView, { notifications, member: cur, onRead: markNotifRead }), view === "feedback" && /* @__PURE__ */ React.createElement(FeedbackView, { member: cur, feedback, onSubmit: submitFeedback, showToast, etiquetteRules }), view === "profile" && /* @__PURE__ */ React.createElement(ProfileView, { member: cur, sessions, settings, onUploadPhoto: uploadMemberPhoto, onToggleWlOptIn: toggleWlOptIn, onPasswordChanged }))), /* @__PURE__ */ React.createElement("div", { className: "apex-nav", style: { position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, background: C2.surf, borderTop: `1px solid ${C2.border}`, padding: "8px 0 18px", display: "flex", justifyContent: "space-around", alignItems: "flex-end", zIndex: 50 } },
+        /* @__PURE__ */ React.createElement(ThemeToggle, { dark, toggle: toggleTheme, style: { padding: "4px 8px", fontSize: 11 } }), /* @__PURE__ */ React.createElement("button", { onClick: logout, style: { background: C2.surf, border: `1px solid ${C2.border}`, borderRadius: 9, padding: "5px 10px", color: C2.muted, fontSize: 12, cursor: "pointer", fontFamily: FONT } }, t("logout"))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 14px", paddingBottom: 90, minHeight: "calc(100vh - 56px)" } }, isAdmin ? /* @__PURE__ */ React.createElement(React.Fragment, null, view === "overview" && /* @__PURE__ */ React.createElement(AdminDashboard, { members, sessions, classes, guestBookings }), view === "attend" && /* @__PURE__ */ React.createElement(AdminAttendance, { sessions, members, guestBookings, onMark: markAtt, onPromoteWL: promoteWL, onAdminCancel: adminCancel, onAdminAddGuest: adminAddGuest, onRescheduleGuest: rescheduleGuest, onSaveOverride: saveSessionOverride, onAdminCancelGuest: adminCancelGuest, postAction, showToast }), view === "kiosk" && /* @__PURE__ */ React.createElement(KioskView, { members, sessions, onKioskBook: kioskBook, onKioskCheckin: kioskCheckin, showToast }), view === "walkin" && /* @__PURE__ */ React.createElement(AdminWalkIn, { guestBookings, onConfirm: confirmGuestPayment, showToast }), view === "members" && /* @__PURE__ */ React.createElement(AdminMembers, { members, sessions, settings, onSaveMember: saveMember, onUnlockDevice: unlockDevice, showToast, onUpdatePhone: updateMemberPhone, onKioskBook: kioskBook }), view === "expiring" && /* @__PURE__ */ React.createElement(AdminExpiringMembers, { members }), view === "adminfeedback" && /* @__PURE__ */ React.createElement(AdminFeedback, { feedback, onResolve: resolveFeedback, showToast }), view === "notiflog" && /* @__PURE__ */ React.createElement(AdminNotifLog, { notifications, members, checkinLog, onSeen: markNotifLogSeen }), view === "reports" && /* @__PURE__ */ React.createElement(AdminReports, { sessions, members, classes, showToast, postAction }), view === "settings" && /* @__PURE__ */ React.createElement(AdminSettings, { settings, onSave: saveSettings, members, onUnlockDevice: unlockDevice, showToast, onUploadImage: uploadImage, postAction, etiquetteRules, onSaveEtiquette: saveEtiquette, onOpenClassMgmt: () => setHeaderClassMgmt(true) }), view === "staffmgmt" && /* @__PURE__ */ React.createElement(AdminStaffManagement, { staff, postAction, showToast }), view === "trials" && /* @__PURE__ */ React.createElement(AdminTrials, { showToast, isOwner, actor: (auth && auth.adminName) || (isOwner ? "owner" : "staff") })) : /* @__PURE__ */ React.createElement(React.Fragment, null, view === "schedule" && /* @__PURE__ */ React.createElement(ScheduleView, { sessions, member: cur, settings, onBook: book, onWaitlist: joinWL, onCancel: cancel, onCancelWL: cancelWL, onToggleWlOptIn: toggleWlOptIn }), view === "myBookings" && /* @__PURE__ */ React.createElement(MyBookingsView, { sessions, member: cur, settings, onCancel: cancel, onCancelWL: cancelWL, onCheckin: checkin, pendingWL, onConfirmWL: confirmWLSpot, onDeclineWL: declineWLSpot }), view === "checkin" && /* @__PURE__ */ React.createElement(CheckinView, { sessions, member: cur, settings, onCheckin: checkin, showToast }), view === "notifs" && /* @__PURE__ */ React.createElement(NotificationsView, { notifications, member: cur, onRead: markNotifRead }), view === "feedback" && /* @__PURE__ */ React.createElement(FeedbackView, { member: cur, feedback, onSubmit: submitFeedback, showToast, etiquetteRules }), view === "profile" && /* @__PURE__ */ React.createElement(ProfileView, { member: cur, sessions, settings, onUploadPhoto: uploadMemberPhoto, onToggleWlOptIn: toggleWlOptIn, onPasswordChanged }))), /* @__PURE__ */ React.createElement("div", { className: "apex-nav", style: { position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, background: C2.surf, borderTop: `1px solid ${C2.border}`, padding: "8px 0 18px", display: "flex", justifyContent: "space-around", alignItems: "flex-end", zIndex: 50 } },
     isAdmin ? (() => {
       const PRIMARY = NAV.slice(0, 4);
       const MORE = NAV.slice(4);
