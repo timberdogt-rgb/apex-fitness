@@ -1130,7 +1130,7 @@ body.apex-light {
         try { var d2 = await sbClient.rpc("rpc_get_open_system_errors", { p_limit: 50 }); if (!cancelled && d2 && d2.data) setOpenErrors(d2.data); } catch (e) {}
       }
       load();
-      var tid = setInterval(load, 60000);
+      var tid = setInterval(function() { if (document.visibilityState !== "hidden") load(); }, 300000); // [Egress] was 60s
       return function() { cancelled = true; clearInterval(tid); };
     }, [isAdminStaff]);
     if (!isAdminStaff) return null;
@@ -1178,6 +1178,16 @@ body.apex-light {
     "checkin", "markAttendance", "adminAddGuest", "rescheduleGuestBooking", "confirmGuestPayment",
     "getAttendanceHistory", "saveDailyClassSummary", "evaluateNoShows", "getHotClassesReport", "adminCancelGuest", "adminCancel", "changeAdminPin", "saveMember", "requestPasswordReset", "getMemberCheckinHistory"
   ]);
+  // [Egress 2026-11-27] shared state for supabaseGetAll throttling
+  var __sgaMembers = { ts: 0, data: false };
+  var __sgaInflight = {};
+  function __sgaDay(offsetDays) {
+    try {
+      var d = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }) + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    } catch (e) { return "1970-01-01"; }
+  }
   async function fetchAllRows(table, applyFilter) {
     let all = [];
     let from = 0;
@@ -1193,7 +1203,23 @@ body.apex-light {
     }
     return { data: all, error: null };
   }
-  async function supabaseGetAll() {
+  async function supabaseGetAll(opts) {
+    // [Egress 2026-11-27] opts.windowed: only sessions from today-2d, their bookings, attendance of the last 4d
+    // (poll/wake only merge into the rolling window). opts.windowGuests: same for guest_bookings.
+    // opts.membersMaxAgeMs: reuse the previous members download (returned as members: undefined) for N ms.
+    // Identical concurrent calls share one request.
+    opts = opts || {};
+    var key = (opts.membersMaxAgeMs || 0) + "|" + (opts.windowed ? 1 : 0) + "|" + (opts.windowGuests ? 1 : 0);
+    if (__sgaInflight[key]) return __sgaInflight[key];
+    var p = __supabaseGetAllImpl(opts);
+    __sgaInflight[key] = p;
+    try { return await p; } finally { if (__sgaInflight[key] === p) delete __sgaInflight[key]; }
+  }
+  async function __supabaseGetAllImpl(opts) {
+    const useWin = !!opts.windowed;
+    const memMax = opts.membersMaxAgeMs || 0;
+    const memFresh = memMax > 0 && __sgaMembers.data && (Date.now() - __sgaMembers.ts) < memMax;
+    const sessionsP = fetchAllRows("sessions", useWin ? function(q) { return q.gte("class_date", __sgaDay(-2)); } : null);
     const legacyPromise = APPS_SCRIPT_URL
       ? fetch(APPS_SCRIPT_URL + "?action=getAll", { signal: AbortSignal.timeout(10000) }).then(function(r){return r.json();}).catch(function(){return {};})
       : Promise.resolve({});
@@ -1203,18 +1229,25 @@ body.apex-light {
     // for whoever fell past row 1000. fetchAllRows() pages through with
     // .range() until exhausted so this can never silently truncate again.
     const results = await Promise.all([
-      fetchAllRows("members"),
+      memFresh ? Promise.resolve({ data: null, error: null, skipped: true }) : fetchAllRows("members"),
       fetchAllRows("class_templates"),
-      fetchAllRows("sessions"),
-      fetchAllRows("bookings", function(q) { return q.neq("status", "cancelled"); }),
-      fetchAllRows("guest_bookings", function(q) { return q.not("status", "in", "(cancelled,rejected)"); }),
-      fetchAllRows("attendance"),
+      sessionsP,
+      useWin ? sessionsP.then(function(sr) {
+        var ids = (sr.data || []).map(function(s) { return s.id; }).filter(Boolean);
+        if (!ids.length) return { data: [], error: null };
+        return fetchAllRows("bookings", function(q) { return q.neq("status", "cancelled").in("session_id", ids); });
+      }) : fetchAllRows("bookings", function(q) { return q.neq("status", "cancelled"); }),
+      fetchAllRows("guest_bookings", function(q) {
+        q = q.not("status", "in", "(cancelled,rejected)");
+        return (useWin && opts.windowGuests) ? q.gte("class_date", __sgaDay(-2)) : q;
+      }),
+      fetchAllRows("attendance", useWin ? function(q) { return q.gte("marked_at", __sgaDay(-4)); } : null),
       legacyPromise,
       sbClient.from("gym_location").select("*").eq("id", 1).limit(1),
       sbClient.from("system_settings").select("*").eq("id", 1).limit(1)
     ]);
     const membersR = results[0], classesR = results[1], sessionsR = results[2], bookingsR = results[3], guestR = results[4], attR = results[5], legacy = results[6] || {}, gymLocR = results[7] || {}, sysSettingsR = results[8] || {};
-    const members = (membersR.data || []).map(function(m) {
+    const members = membersR.skipped ? undefined : (membersR.data || []).map(function(m) {
       return { id: m.id, name: m.name, phone: m.phone, pin: m.pin, lineId: m.line_id || "",
         membershipType: m.membership_type || "", membershipExpiry: m.membership_expiry || "",
         sessionsLeft: (m.sessions_left == null ? "" : m.sessions_left), noShowCount: m.no_show_count || 0, penaltyLevel: m.penalty_level || 0, noShowWindowStart: m.no_show_window_start || "",
@@ -1268,6 +1301,7 @@ body.apex-light {
     if (sysSettingsRow.announcement !== null) gymLocOverride.announcement = sysSettingsRow.announcement;
     if (sysSettingsRow.checkin_window_before_mins !== null) gymLocOverride.checkinWindowBeforeMins = sysSettingsRow.checkin_window_before_mins;
     if (sysSettingsRow.checkin_window_after_mins !== null) gymLocOverride.checkinWindowAfterMins = sysSettingsRow.checkin_window_after_mins;
+    if (members && !membersR.error) __sgaMembers = { ts: Date.now(), data: true };
     return Object.assign({}, legacy, { members: members, classes: classes, sessions: sessions, bookings: bookings, attendance: attendance, guestBookings: guestBookings, settings: Object.assign({}, legacy.settings, gymLocOverride) });
   }
   async function supabaseAction(action, data) {
@@ -6196,8 +6230,10 @@ function App() {
     if (!isAdmin || !APPS_SCRIPT_URL) return;
     let isMounted = true;
     const _poll = async () => {
+      if (document.visibilityState === "hidden") return; // [Egress] never poll in background tabs
+      var __pn = Date.now(); if (window.__apexLastPoll && __pn - window.__apexLastPoll < 20000) return; window.__apexLastPoll = __pn;
       try {
-        const _d = await supabaseGetAll();
+        const _d = await supabaseGetAll({ windowed: true, membersMaxAgeMs: 180000 });
         if (_d && isMounted) {
           if (_d.members) { setMembers(_d.members); store.set("apex_members", _d.members); }
           if (_d.sessions && _d.classes) {
@@ -6246,7 +6282,7 @@ function App() {
         }
       } catch (e) { console.log("Polling Sync:", e); }
     };
-    const _tid = setInterval(_poll, 15000); // ปรับให้อัปเดตไวขึ้นทุก 15 วินาที
+    const _tid = setInterval(_poll, 60000); /* [Egress] was 15000 */ // ปรับให้อัปเดตไวขึ้นทุก 15 วินาที
     // [FIX#VISIBILITY] — LINE browser kills polling when app goes to background
     // Resume immediately when user comes back, then let interval take over
     const _onVisible = () => { if (document.visibilityState === "visible" && isMounted) { _poll(); } };
@@ -6261,12 +6297,16 @@ function App() {
   useEffect(() => {
     if (!APPS_SCRIPT_URL) return;
     let lastRefresh = 0;
+    let __trail = null; // [Egress] trailing refresh so throttled events are deferred, not lost
     const doRefresh = async () => {
       const nowTs = Date.now();
-      if (nowTs - lastRefresh < 30000) return;
+      if (nowTs - lastRefresh < 60000) {
+        if (!__trail) { __trail = setTimeout(function () { __trail = null; if (document.visibilityState !== "hidden") doRefresh(); }, 60000 - (nowTs - lastRefresh) + 100); }
+        return;
+      }
       lastRefresh = nowTs;
       try {
-        const _d2 = await supabaseGetAll();
+        const _d2 = await supabaseGetAll({ windowed: true, windowGuests: true, membersMaxAgeMs: 300000 });
         if (!_d2) return;
         if (_d2.members) { setMembers(_d2.members); store.set("apex_members", _d2.members); }
         if (_d2.classes) { setClasses(_classesToShort(_d2.classes)); store.set("apex_classes", _d2.classes); }
@@ -6335,6 +6375,7 @@ function App() {
       window.removeEventListener("focus", onWake);
       document.removeEventListener("apex:realtime-refresh", onWake);
       window.removeEventListener("online", onWake);
+      if (__trail) { clearTimeout(__trail); __trail = null; }
     };
   }, [APPS_SCRIPT_URL]);
   // [Supabase Realtime, 2026-08-12] Instant multi-device sync: any change to
