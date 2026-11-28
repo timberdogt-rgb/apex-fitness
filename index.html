@@ -1610,7 +1610,7 @@ return { ok: false, error: "unsupported action: " + action };
     const LIFF_ID = "2010458588-pD1CwMsn";
     // พจนานุกรมระบบสลับ 5 ภาษาเฉพาะเมนูใช้งาน (UI Translation Dictionary)
     const TRANSLATIONS = {
-      th: { schedule: "ตารางคลาส", myBookings: "การจอง", checkin: "เช็คอิน", notifs: "แจ้งเตือน", feedback: "แจ้ง/เสนอ", profile: "โปรไฟล์", logout: "ออก", overview: "ภาพรวม", walkin: "Walk-in", members: "สมาชิก", expiring: "ใกล้หมด", adminfeedback: "ข้อเสนอแนะ", notiflog: "LINE Log", reports: "รายงาน", settings: "ตั้งค่า", trials: "ทดลองเล่น", staffmgmt: "ทีมงาน", kiosk: "Kiosk", more: "เพิ่มเติม", attend: "เช็คชื่อ" },
+      th: { schedule: "ตารางคลาส", myBookings: "การจอง", checkin: "เช็คอิน", notifs: "แจ้งเตือน", feedback: "แจ้ง/เสนอ", profile: "โปรไฟล์", logout: "ออก", overview: "ภาพรวม", walkin: "Walk-in", members: "สมาชิก", expiring: "ใกล้หมด", adminfeedback: "ข้อเสนอแนะ", notiflog: "LINE Log", reports: "รายงาน", settings: "ตั้งค่า", trials: "ทดลองเล่น", icebath: "Ice Bath", staffmgmt: "ทีมงาน", kiosk: "Kiosk", more: "เพิ่มเติม", attend: "เช็คชื่อ" },
       en: { schedule: "Schedule", myBookings: "Bookings", checkin: "Check-in", notifs: "Alerts", feedback: "Feedback", profile: "Profile", logout: "Logout", overview: "Overview", walkin: "Walk-in", members: "Members", expiring: "Expiring", adminfeedback: "Feedback", notiflog: "LINE Log", reports: "Reports", settings: "Settings", staffmgmt: "Staff", kiosk: "Kiosk", more: "More", attend: "Attendance" },
       zh: { schedule: "课程表", myBookings: "我的预约", checkin: "签到", notifs: "通知", feedback: "意见反馈", profile: "个人中心", logout: "退出", overview: "数据总览", walkin: "现场散客", members: "会员管理", expiring: "即将到期", adminfeedback: "意见管理", notiflog: "LINE日志", reports: "财务报表", settings: "系统设置", staffmgmt: "员工管理", kiosk: "自助机", more: "更多", attend: "出勤" },
       ko: { schedule: "시간표", myBookings: "예약내역", checkin: "체크인", notifs: "알림", feedback: "피드백", profile: "프로필", logout: "로그아웃", overview: "대시보드", walkin: "일일입장", members: "회원관리", expiring: "만료임박", adminfeedback: "건의사항", notiflog: "LINE로그", reports: "리포트", settings: "설정", staffmgmt: "직원관리", kiosk: "키오스크", more: "더보기", attend: "출석" },
@@ -2846,6 +2846,414 @@ function TrialLeadDetail(props) {
         }, C.rM, C.red, { flex: 1 }))));
 }
 // ════ [/Trial System] ════
+// ════ [Ice Bath] customer booking + admin management (Vercel frontend; data via rpc_ice_* on Supabase) ════
+const ICE_STATUS = { pending: ["⏳ รอ Staff ยืนยัน", "#FF9F0A"], confirmed: ["✅ ยืนยันแล้ว", "#30D158"], completed: ["🧊 ใช้บริการแล้ว", "#007AFF"], no_show: ["❌ ไม่มาตามนัด", "#FF453A"], cancelled: ["🚫 ยกเลิก", "#8B949E"], rejected: ["⛔ ไม่อนุมัติ", "#FF453A"] };
+const ICE_NAV_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>';
+const ICE_DOW = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+function iceDow(dateStr) { try { return ICE_DOW[new Date(String(dateStr).slice(0, 10) + "T00:00:00Z").getUTCDay()]; } catch (e) { return ""; } }
+function iceFmt(iso) {
+  if (!iso) return "-";
+  var s = String(iso);
+  return iceDow(s) + " " + trialFmtDate(s.slice(0, 10)) + " " + s.slice(11, 16) + " น.";
+}
+function iceDigits(v) { return String(v || "").replace(/\D/g, ""); }
+async function iceUploadSlip(dataUrl, tag) {
+  try {
+    var m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl || "");
+    if (!m) return { ok: false, error: "รูปสลิปไม่ถูกต้อง" };
+    var raw = atob(m[2]);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    var path = "ice-slips/" + String(tag || "x").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 30) + "_" + Date.now() + ".jpg";
+    var up = await Promise.race([
+      sbClient.storage.from("apex-media").upload(path, arr, { contentType: m[1], upsert: true }),
+      new Promise(function (resolve) { setTimeout(function () { resolve({ error: { message: "อัปโหลดสลิปช้าเกินไป กรุณาลองใหม่" } }); }, 30000); })
+    ]);
+    if (up.error) return { ok: false, error: up.error.message || "อัปโหลดสลิปไม่สำเร็จ" };
+    var pub = sbClient.storage.from("apex-media").getPublicUrl(path);
+    return { ok: true, url: pub.data.publicUrl };
+  } catch (e) { return { ok: false, error: "อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่" }; }
+}
+
+// ── Entry button (member card on schedule view / guest button on login screen) ──
+function IceBathButton(props) {
+  const h = React.createElement;
+  const [open, setOpen] = React.useState(false);
+  const member = props.member || null;
+  const isMember = props.variant === "member" && member;
+  return h(React.Fragment, null,
+    h("button", { onClick: function () { setOpen(true); }, className: "apex-btn", style: { width: "100%", marginTop: isMember ? 0 : 10, marginBottom: isMember ? 12 : 0, padding: isMember ? "12px 14px" : "13px 12px", borderRadius: 16, border: "none", cursor: "pointer", fontFamily: FONT, background: "linear-gradient(135deg,#0A84FF,#14B8A6)", color: "#fff", boxShadow: "0 6px 20px rgba(10,132,255,.30)", textAlign: isMember ? "left" : "center", display: "flex", alignItems: "center", justifyContent: isMember ? "flex-start" : "center", gap: 12 } },
+      h("span", { style: { fontSize: isMember ? 28 : 22 } }, "🧊"),
+      h("span", { style: { display: "block" } },
+        h("span", { style: { display: "block", fontSize: 15, fontWeight: 900 } }, "จองคิว Ice Bath"),
+        h("span", { style: { display: "block", fontSize: 11.5, fontWeight: 600, opacity: 0.95, marginTop: 2 } }, isMember ? "สมาชิกฟรีเดือนละ 1 ครั้ง • ครั้งต่อไป 50 บาท" : "ลูกค้ารายครั้ง 100 บาท • สมาชิกเข้าสู่ระบบก่อนเพื่อใช้สิทธิ์ฟรี"))),
+    open && ReactDOM.createPortal(h(IceBathModal, { member: isMember ? member : null, settings: props.settings, onClose: function () { setOpen(false); } }), document.body));
+}
+
+// ── Booking modal ──
+function IceBathModal(props) {
+  const h = React.createElement;
+  const member = props.member || null;
+  const today = trialToday();
+  const [cfg, setCfg] = React.useState(null);
+  const [date, setDate] = React.useState(trialAddDays(today, 1));
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [err, setErr] = React.useState("");
+  const [sel, setSel] = React.useState(null);
+  const [name, setName] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [slip, setSlip] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [done, setDone] = React.useState(null);
+  const [mine, setMine] = React.useState(null);
+  const reqRef = React.useRef(0);
+
+  const loadMine = React.useCallback(async function () {
+    if (!member) return;
+    var r = await trialRpc("rpc_ice_my_bookings", { p_member_id: String(member.id), p_pin: String(member.pin || "") });
+    if (r.ok && r.data && r.data.ok) setMine(r.data.rows || []);
+  }, [member && member.id]);
+
+  const loadSlots = React.useCallback(async function (d) {
+    var my = ++reqRef.current;
+    setLoading(true); setErr(""); setSel(null);
+    var r = await trialRpc("rpc_ice_get_slots", { p_date: d, p_member_id: member ? String(member.id) : null, p_pin: member ? String(member.pin || "") : null });
+    if (my !== reqRef.current) return;
+    setLoading(false);
+    if (!r.ok) { setData(null); return setErr(r.error); }
+    if (!r.data || !r.data.ok) { setData(null); return setErr((r.data && r.data.error) || "โหลดรอบเวลาไม่สำเร็จ"); }
+    setData(r.data);
+  }, [member && member.id, member && member.pin]);
+
+  React.useEffect(function () {
+    var alive = true;
+    (async function () {
+      var r = await trialRpc("rpc_ice_get_settings", {});
+      if (alive && r.ok && r.data && r.data.ok) setCfg(r.data);
+    })();
+    loadMine();
+    return function () { alive = false; };
+  }, []);
+  React.useEffect(function () { loadSlots(date); }, [date]);
+
+  const lead = (data && data.leadHours) || (cfg && cfg.leadHours) || 24;
+  const maxDays = (cfg && cfg.maxAdvanceDays) || 14;
+  const quota = data && data.quota;
+  const memberExtra = (data && data.memberExtraPrice) != null ? data.memberExtraPrice : 50;
+  const guestPrice = (data && data.guestPrice) != null ? data.guestPrice : 100;
+  const price = member ? ((quota && quota.remaining > 0) ? 0 : memberExtra) : guestPrice;
+  const qr = props.settings && props.settings.guestQrImage;
+
+  const pickSlip = async function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try { setSlip(await compressImage(f, 900, 0.7)); setErr(""); } catch (x) { setErr("อ่านรูปสลิปไม่สำเร็จ กรุณาลองใหม่"); }
+  };
+
+  const submit = async function () {
+    if (busy) return;
+    if (!sel) return setErr("กรุณาเลือกรอบเวลา");
+    if (!member) {
+      if (name.trim().length < 2) return setErr("กรุณากรอกชื่อ");
+      if (iceDigits(phone).length < 9) return setErr("กรุณากรอกเบอร์โทรให้ถูกต้อง");
+    }
+    if (price > 0 && !slip) return setErr("กรุณาแนบสลิปโอนเงิน " + price + " บาท");
+    setBusy(true); setErr("");
+    var slipUrl = null;
+    if (price > 0) {
+      var up = await iceUploadSlip(slip, member ? member.id : iceDigits(phone));
+      if (!up.ok) { setBusy(false); return setErr(up.error); }
+      slipUrl = up.url;
+    }
+    var r = await trialRpc("rpc_ice_book", { p_slot_start: sel, p_member_id: member ? String(member.id) : null, p_pin: member ? String(member.pin || "") : null, p_name: member ? null : name.trim(), p_phone: member ? null : iceDigits(phone), p_slip_url: slipUrl }, 20000);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    if (!r.data || !r.data.ok) { setErr((r.data && r.data.error) || "จองไม่สำเร็จ กรุณาลองใหม่"); loadSlots(date); return; }
+    setDone(r.data);
+    loadMine();
+  };
+
+  const cancelBooking = async function (b) {
+    if (!member) return;
+    if (!window.confirm("ยืนยันยกเลิกการจอง " + iceFmt(b.slotStart) + " ?")) return;
+    var r = await trialRpc("rpc_ice_cancel", { p_booking_id: b.id, p_member_id: String(member.id), p_pin: String(member.pin || "") });
+    if (!r.ok) return setErr(r.error);
+    if (!r.data || !r.data.ok) return setErr((r.data && r.data.error) || "ยกเลิกไม่สำเร็จ");
+    if (r.data.refundNote) window.alert(r.data.refundNote);
+    loadMine(); loadSlots(date);
+  };
+
+  const dayChips = [];
+  for (var i = 0; i <= maxDays; i++) {
+    (function (iso) {
+      var act = iso === date;
+      dayChips.push(h("button", { key: iso, onClick: function () { setDate(iso); }, style: { flex: "0 0 auto", minWidth: 54, padding: "8px 6px", borderRadius: 12, cursor: "pointer", fontFamily: FONT, border: "2px solid " + (act ? C.blue : C.border), background: act ? C.bM : C.surfUp, color: act ? C.blue : C.text, textAlign: "center" } },
+        h("div", { style: { fontSize: 11, fontWeight: 700 } }, iso === today ? "วันนี้" : iceDow(iso)),
+        h("div", { style: { fontSize: 17, fontWeight: 900 } }, parseInt(iso.slice(8, 10), 10)),
+        h("div", { style: { fontSize: 10, color: C.muted } }, TRIAL_MONTHS[parseInt(iso.slice(5, 7), 10) - 1])));
+    })(trialAddDays(today, i));
+  }
+
+  const slotBtn = function (s) {
+    var open = s.status === "open";
+    var act = sel === s.start;
+    var lbl = s.status === "taken" ? (s.mine ? "ของคุณ" : "เต็ม") : s.status === "blocked" ? "ปิด" : s.status === "too_soon" ? "ไม่ทัน" : "ว่าง";
+    return h("button", { key: s.start, disabled: !open, onClick: function () { setSel(s.start); setErr(""); }, style: { padding: "9px 2px", borderRadius: 11, fontFamily: FONT, cursor: open ? "pointer" : "not-allowed", border: "2px solid " + (act ? C.blue : open ? C.border : "transparent"), background: act ? C.blue : open ? C.surfUp : "transparent", color: act ? "#fff" : open ? C.text : C.muted, opacity: open ? 1 : 0.55, textAlign: "center" } },
+      h("div", { style: { fontSize: 14, fontWeight: 800 } }, s.label),
+      h("div", { style: { fontSize: 10, fontWeight: 600, marginTop: 1 } }, act ? "เลือกแล้ว" : lbl));
+  };
+
+  const box = { background: C.surf, borderRadius: 20, padding: 20, width: "100%", maxWidth: 440, maxHeight: "94vh", overflowY: "auto", border: "1px solid " + C.border, fontFamily: FONT };
+  return h("div", { style: { position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }, onClick: busy ? undefined : props.onClose },
+    h("div", { className: "glass-card", onClick: function (e) { e.stopPropagation(); }, style: box },
+      done ? h("div", { style: { textAlign: "center", padding: "16px 4px" } },
+        h("div", { style: { fontSize: 54 } }, "🧊"),
+        h("div", { style: { fontSize: 20, fontWeight: 900, color: C.text, marginTop: 8 } }, "ส่งคำขอจองแล้ว"),
+        h("div", { style: { fontSize: 15, fontWeight: 800, color: C.blue, marginTop: 10 } }, iceFmt(done.slotStart)),
+        h("div", { style: { fontSize: 13.5, color: C.sub, marginTop: 8, lineHeight: 1.7 } }, done.isFree ? "ใช้สิทธิ์ฟรีประจำเดือน" : ("ชำระเงิน " + done.price + " บาท (แนบสลิปแล้ว)"), h("br"), "รอ Staff ยืนยันการจอง", member ? " • ดูสถานะได้ที่ปุ่มจอง Ice Bath" : " • Staff จะติดต่อกลับตามเบอร์ที่ให้ไว้"),
+        h("button", { onClick: props.onClose, style: { marginTop: 18, width: "100%", padding: 13, borderRadius: 12, border: "none", background: C.blue, color: "#fff", fontWeight: 800, fontFamily: FONT, fontSize: 15, cursor: "pointer" } }, "ปิด"))
+      : h(React.Fragment, null,
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
+          h("div", null,
+            h("div", { style: { fontSize: 19, fontWeight: 900, color: C.text } }, "🧊 จองคิว Ice Bath"),
+            h("div", { style: { fontSize: 12, color: C.sub, marginTop: 4 } }, member ? ("คุณ " + member.name) : "ลูกค้ารายครั้ง (ไม่ใช่สมาชิก)")),
+          h("button", { onClick: props.onClose, disabled: busy, style: { background: "none", border: "none", color: C.muted, fontSize: 24, cursor: "pointer", lineHeight: 1 } }, "×")),
+        h("div", { style: { marginTop: 10, padding: "9px 11px", borderRadius: 12, background: C.bM, color: C.sub, fontSize: 12, lineHeight: 1.6 } },
+          "รอบละ 30 นาที • 1 รอบ / 1 ท่าน", h("br"), "จองล่วงหน้าอย่างน้อย " + lead + " ชม. • ยกเลิกได้ก่อนเวลา " + lead + " ชม.", h("br"),
+          member ? ("สมาชิกฟรีเดือนละ " + ((quota && quota.freeTotal) || 1) + " ครั้ง • ครั้งต่อไป " + memberExtra + " บาท") : ("ราคา " + guestPrice + " บาท / ครั้ง")),
+        member && quota && h("div", { style: { marginTop: 8, fontSize: 12.5, fontWeight: 700, color: quota.remaining > 0 ? C.green : C.amber } }, "สิทธิ์ฟรีเดือนนี้ (" + quota.month + "): ใช้แล้ว " + quota.used + "/" + quota.freeTotal + (quota.remaining > 0 ? " • เหลือ " + quota.remaining + " ครั้ง" : " • ครั้งนี้คิด " + memberExtra + " บาท")),
+        h(TrialLabel, null, "เลือกวัน"),
+        h("div", { style: { display: "flex", gap: 8, overflowX: "auto", paddingBottom: 6 } }, dayChips),
+        h(TrialLabel, null, "เลือกรอบเวลา (" + iceFmt(date + "T00:00:00").replace(/ 00:00 น\.$/, "") + ")"),
+        loading ? h("div", { style: { textAlign: "center", padding: 22, color: C.muted, fontSize: 13 } }, "⏳ กำลังโหลดรอบเวลา...")
+          : data && data.slots ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 7 } }, data.slots.map(slotBtn))
+          : h("div", { style: { textAlign: "center", padding: 16, color: C.muted, fontSize: 13 } }, "ไม่มีรอบเวลา"),
+        sel && h("div", { style: { marginTop: 14, padding: 12, borderRadius: 14, border: "1px solid " + C.border, background: C.surfUp } },
+          h("div", { style: { fontSize: 13, color: C.sub } }, "รอบที่เลือก"),
+          h("div", { style: { fontSize: 16, fontWeight: 900, color: C.text } }, iceFmt(sel)),
+          h("div", { style: { fontSize: 15, fontWeight: 900, marginTop: 6, color: price === 0 ? C.green : C.amber } }, price === 0 ? "🎟️ ฟรี (ใช้สิทธิ์ประจำเดือน)" : ("💳 ชำระ " + price + " บาท")),
+          !member && h(React.Fragment, null,
+            h(TrialLabel, { req: true }, "ชื่อ-นามสกุล"),
+            h("input", { value: name, onChange: function (e) { setName(e.target.value); setErr(""); }, maxLength: 80, placeholder: "ชื่อ-นามสกุล", style: trialInputStyle() }),
+            h(TrialLabel, { req: true }, "เบอร์โทรศัพท์"),
+            h("input", { value: phone, onChange: function (e) { setPhone(e.target.value); setErr(""); }, inputMode: "tel", maxLength: 20, placeholder: "08x-xxx-xxxx", style: trialInputStyle() })),
+          price > 0 && h(React.Fragment, null,
+            qr ? h("img", { src: qr, alt: "QR", style: { width: "100%", maxWidth: 200, display: "block", margin: "12px auto 4px", background: "#fff", borderRadius: 12, padding: 8 } }) : h("div", { style: { fontSize: 12, color: C.muted, marginTop: 10 } }, "สอบถาม Staff เพื่อรับ QR สำหรับโอนเงิน"),
+            h("div", { style: { fontSize: 12, color: C.sub, textAlign: "center" } }, "สแกนโอน " + price + " บาท แล้วแนบสลิปด้านล่าง"),
+            h("label", { style: { display: "block", marginTop: 10, padding: "11px 12px", borderRadius: 12, border: "1.5px dashed " + C.border, textAlign: "center", cursor: "pointer", color: C.text, fontWeight: 700, fontSize: 13 } },
+              slip ? "📎 เปลี่ยนสลิป" : "📎 แนบสลิปโอนเงิน",
+              h("input", { type: "file", accept: "image/*", onChange: pickSlip, style: { display: "none" } })),
+            slip && h("img", { src: slip, alt: "slip", style: { width: "100%", maxHeight: 180, objectFit: "contain", marginTop: 8, borderRadius: 10, background: "#000" } }))),
+        err && h("div", { style: { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: C.rM, color: C.red, fontSize: 13, fontWeight: 700 } }, "⚠️ " + err),
+        h("button", { onClick: submit, disabled: busy || !sel, style: { marginTop: 14, width: "100%", padding: 14, borderRadius: 12, border: "none", background: (busy || !sel) ? C.muted : C.blue, color: "#fff", fontWeight: 900, fontFamily: FONT, fontSize: 15, cursor: (busy || !sel) ? "not-allowed" : "pointer" } }, busy ? "⏳ กำลังส่ง..." : "ยืนยันการจอง"),
+        member && mine && mine.length > 0 && h("div", { style: { marginTop: 20 } },
+          h("div", { style: { fontSize: 13, fontWeight: 800, color: C.text, marginBottom: 8 } }, "การจอง Ice Bath ของฉัน"),
+          mine.slice(0, 10).map(function (b) {
+            var st = ICE_STATUS[b.status] || [b.status, "#8B949E"];
+            return h("div", { key: b.id, style: { display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: "1px solid " + C.border } },
+              h("div", { style: { flex: 1, minWidth: 0 } },
+                h("div", { style: { fontSize: 13, fontWeight: 700, color: C.text } }, iceFmt(b.slotStart)),
+                h("div", { style: { marginTop: 3 } }, h(TrialPill, { text: st[0], color: st[1] }), " ", h("span", { style: { fontSize: 11, color: C.muted } }, b.isFree ? "ฟรี" : (b.price + " บาท")))),
+              b.canCancel && h("button", { onClick: function () { cancelBooking(b); }, style: { padding: "6px 10px", borderRadius: 9, border: "1px solid " + C.red, background: "transparent", color: C.red, fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: FONT } }, "ยกเลิก"));
+          })))));
+}
+
+// ── Admin / staff ──
+function AdminIceBath(props) {
+  const h = React.createElement;
+  const today = trialToday();
+  const actor = props.actor || "staff";
+  const [tab, setTab] = React.useState("pending");
+  const [rows, setRows] = React.useState(null);
+  const [day, setDay] = React.useState(today);
+  const [slots, setSlots] = React.useState(null);
+  const [range, setRange] = React.useState({ from: trialAddDays(today, -30), to: trialAddDays(today, 14), status: "" });
+  const [cfg, setCfg] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
+  const [err, setErr] = React.useState("");
+  const [slipView, setSlipView] = React.useState("");
+  const [addFor, setAddFor] = React.useState(null);
+  const [form, setForm] = React.useState({ name: "", phone: "", price: "100", memberId: "" });
+  const [busyId, setBusyId] = React.useState("");
+
+  const toast = function (m, t) { if (props.showToast) props.showToast(m, t || "ok"); };
+
+  const load = React.useCallback(async function () {
+    setLoading(true); setErr("");
+    var r;
+    if (tab === "pending") {
+      r = await trialRpc("rpc_ice_admin_list", { p_from: null, p_to: null, p_status: "pending" });
+      if (r.ok && r.data && r.data.ok) setRows(r.data.rows || []);
+    } else if (tab === "day") {
+      r = await trialRpc("rpc_ice_admin_day", { p_date: day });
+      if (r.ok && r.data && r.data.ok) setSlots(r.data.slots || []);
+    } else if (tab === "history") {
+      r = await trialRpc("rpc_ice_admin_list", { p_from: range.from || null, p_to: range.to || null, p_status: range.status || null });
+      if (r.ok && r.data && r.data.ok) setRows(r.data.rows || []);
+    } else {
+      r = await trialRpc("rpc_ice_get_settings", {});
+      if (r.ok && r.data && r.data.ok) setCfg(r.data);
+    }
+    setLoading(false);
+    if (!r.ok) setErr(r.error); else if (r.data && r.data.ok === false) setErr(r.data.error || "โหลดไม่สำเร็จ");
+  }, [tab, day, range.from, range.to, range.status]);
+  React.useEffect(function () { setRows(null); load(); }, [load]);
+
+  const setStatus = async function (id, status, note) {
+    if (busyId) return;
+    setBusyId(id);
+    var r = await trialRpc("rpc_ice_admin_set_status", { p_id: id, p_status: status, p_actor: actor, p_note: note || null });
+    setBusyId("");
+    if (!r.ok) return toast("⚠️ " + r.error, "warn");
+    if (!r.data || !r.data.ok) return toast("⚠️ " + ((r.data && r.data.error) || "บันทึกไม่สำเร็จ"), "warn");
+    toast("✅ บันทึกแล้ว");
+    load();
+    if (props.onChanged) props.onChanged();
+  };
+  const toggleBlock = async function (s) {
+    var r = await trialRpc("rpc_ice_admin_block", { p_slot_start: s.start, p_blocked: !s.blocked, p_actor: actor, p_reason: null });
+    if (!r.ok) return toast("⚠️ " + r.error, "warn");
+    if (!r.data || !r.data.ok) return toast("⚠️ " + ((r.data && r.data.error) || "ไม่สำเร็จ"), "warn");
+    load();
+  };
+  const lookupMember = function (v) {
+    var d = iceDigits(v);
+    if (d.length < 9 || !props.members) return;
+    var tail = d.slice(-9);
+    var m = props.members.find(function (x) { return iceDigits(x.phone).slice(-9) === tail || String(x.id) === d; });
+    if (m) setForm(function (p) { return Object.assign({}, p, { name: m.name, memberId: String(m.id), price: "0" }); });
+  };
+  const createFor = async function () {
+    if (!addFor) return;
+    if (form.name.trim().length < 2) return toast("⚠️ กรอกชื่อ", "warn");
+    var r = await trialRpc("rpc_ice_admin_create", { p_slot_start: addFor, p_name: form.name.trim(), p_phone: iceDigits(form.phone), p_member_id: form.memberId || null, p_price: Math.max(0, parseInt(form.price, 10) || 0), p_actor: actor });
+    if (!r.ok) return toast("⚠️ " + r.error, "warn");
+    if (!r.data || !r.data.ok) return toast("⚠️ " + ((r.data && r.data.error) || "ไม่สำเร็จ"), "warn");
+    toast("✅ จองให้ลูกค้าแล้ว");
+    setAddFor(null); setForm({ name: "", phone: "", price: "100", memberId: "" });
+    load();
+  };
+  const saveCfg = async function () {
+    if (!props.isOwner) return toast("⚠️ เฉพาะเจ้าของเท่านั้นที่แก้ไขการตั้งค่าได้", "warn");
+    var r = await trialRpc("rpc_ice_save_settings", { p_settings: cfg, p_actor: actor });
+    if (!r.ok) return toast("⚠️ " + r.error, "warn");
+    if (!r.data || !r.data.ok) return toast("⚠️ " + ((r.data && r.data.error) || "บันทึกไม่สำเร็จ"), "warn");
+    toast("✅ บันทึกการตั้งค่าแล้ว");
+  };
+
+  const btn = function (label, color, onClick, disabled) {
+    return h("button", { onClick: onClick, disabled: !!disabled, style: { padding: "7px 11px", borderRadius: 9, border: "none", background: disabled ? C.muted : color, color: "#fff", fontWeight: 800, fontSize: 12, cursor: disabled ? "not-allowed" : "pointer", fontFamily: FONT } }, label);
+  };
+  const slipThumb = function (url) {
+    return url ? h("img", { src: url, alt: "slip", onClick: function () { setSlipView(url); }, style: { width: 46, height: 46, objectFit: "cover", borderRadius: 8, cursor: "zoom-in", border: "1px solid " + C.border } }) : null;
+  };
+  const card = function (b) {
+    var st = ICE_STATUS[b.status] || [b.status, "#8B949E"];
+    var busy = busyId === b.id;
+    return h("div", { key: b.id, style: { padding: 12, borderRadius: 14, border: "1px solid " + C.border, background: C.surfUp, marginBottom: 10 } },
+      h("div", { style: { display: "flex", gap: 10, alignItems: "flex-start" } },
+        slipThumb(b.slipUrl),
+        h("div", { style: { flex: 1, minWidth: 0 } },
+          h("div", { style: { fontSize: 14, fontWeight: 800, color: C.text } }, iceFmt(b.slotStart)),
+          h("div", { style: { fontSize: 13, color: C.text, marginTop: 2 } }, b.name, " ", h("span", { style: { color: C.muted, fontSize: 12 } }, b.phone || "")),
+          h("div", { style: { marginTop: 5, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" } },
+            h(TrialPill, { text: st[0], color: st[1] }),
+            h(TrialPill, { text: b.type === "member" ? "สมาชิก" : "รายครั้ง", color: b.type === "member" ? "#A855F7" : "#14B8A6" }),
+            h("span", { style: { fontSize: 12, fontWeight: 700, color: b.price > 0 ? C.amber : C.green } }, b.isFree ? "ฟรี (สิทธิ์เดือน)" : (b.price + " บาท"))))),
+      h("div", { style: { display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" } },
+        b.status === "pending" && btn("✅ ยืนยัน", C.green, function () { setStatus(b.id, "confirmed"); }, busy),
+        b.status === "pending" && btn("⛔ ไม่อนุมัติ", C.red, function () { var n = window.prompt("เหตุผลที่ไม่อนุมัติ (เช่น สลิปไม่ถูกต้อง)", ""); if (n !== null) setStatus(b.id, "rejected", n); }, busy),
+        b.status === "confirmed" && btn("🧊 มาแล้ว", C.blue, function () { setStatus(b.id, "completed"); }, busy),
+        b.status === "confirmed" && btn("❌ ไม่มา", C.amber, function () { setStatus(b.id, "no_show"); }, busy),
+        (b.status === "pending" || b.status === "confirmed") && btn("🚫 ยกเลิก", C.muted, function () { if (window.confirm("ยกเลิกการจองนี้? (คืนสิทธิ์ฟรีให้ลูกค้าอัตโนมัติ)")) setStatus(b.id, "cancelled"); }, busy)));
+  };
+
+  const tabBtn = function (id, label) {
+    var act = tab === id;
+    return h("button", { key: id, onClick: function () { setTab(id); }, style: { flex: 1, padding: "9px 4px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: FONT, fontSize: 12.5, fontWeight: 800, background: act ? C.blue : C.surfUp, color: act ? "#fff" : C.sub } }, label);
+  };
+  const lblIn = function (label, key, type, extra) {
+    return h("div", { style: { marginBottom: 10 } },
+      h("div", { style: { fontSize: 12, fontWeight: 700, color: C.sub, marginBottom: 4 } }, label),
+      h("input", Object.assign({ type: type || "text", value: cfg[key] == null ? "" : cfg[key], onChange: function (e) { var v = e.target.value; setCfg(function (p) { var n = Object.assign({}, p); n[key] = (type === "number") ? (v === "" ? "" : Number(v)) : v; return n; }); }, style: trialInputStyle() }, extra || {})));
+  };
+
+  const revenue = rows && tab === "history" ? rows.filter(function (b) { return b.status === "confirmed" || b.status === "completed"; }).reduce(function (s, b) { return s + (b.price || 0); }, 0) : 0;
+
+  return h("div", { style: { fontFamily: FONT, paddingBottom: 90 } },
+    h("div", { style: { fontSize: 19, fontWeight: 900, color: C.text, marginBottom: 12 } }, "🧊 จัดการ Ice Bath"),
+    h("div", { style: { display: "flex", gap: 6, marginBottom: 14 } }, tabBtn("pending", "รอยืนยัน"), tabBtn("day", "ตารางรายวัน"), tabBtn("history", "ประวัติ"), tabBtn("settings", "ตั้งค่า")),
+    err && h("div", { style: { marginBottom: 10, padding: "10px 12px", borderRadius: 10, background: C.rM, color: C.red, fontSize: 13, fontWeight: 700 } }, "⚠️ " + err, " ", h("button", { onClick: load, style: { marginLeft: 6, background: "none", border: "none", color: C.red, textDecoration: "underline", cursor: "pointer", fontFamily: FONT } }, "ลองใหม่")),
+    loading && !rows && !slots && !cfg && h("div", { style: { textAlign: "center", padding: 24, color: C.muted } }, "⏳ กำลังโหลด..."),
+
+    tab === "pending" && rows && (rows.length === 0 ? h("div", { style: { textAlign: "center", padding: 28, color: C.muted, fontSize: 14 } }, "ไม่มีรายการรอยืนยัน 🎉") : rows.map(card)),
+
+    tab === "day" && h(React.Fragment, null,
+      h("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 12 } },
+        btn("◀", C.muted, function () { setDay(trialAddDays(day, -1)); }),
+        h("input", { type: "date", value: day, onChange: function (e) { if (e.target.value) setDay(e.target.value); }, style: trialInputStyle({ flex: 1, textAlign: "center" }) }),
+        btn("▶", C.muted, function () { setDay(trialAddDays(day, 1)); })),
+      h("div", { style: { fontSize: 12, color: C.sub, marginBottom: 8 } }, iceFmt(day + "T00:00:00").replace(/ 00:00 น\.$/, "")),
+      slots && slots.map(function (s) {
+        var b = s.booking; var st = b ? (ICE_STATUS[b.status] || [b.status, "#8B949E"]) : null;
+        return h("div", { key: s.start, style: { padding: "10px 12px", borderRadius: 12, border: "1px solid " + C.border, background: s.blocked ? C.rM : C.surfUp, marginBottom: 7 } },
+          h("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
+            h("div", { style: { width: 48, fontSize: 15, fontWeight: 900, color: C.text } }, s.label),
+            h("div", { style: { flex: 1, minWidth: 0, fontSize: 13, color: C.text } },
+              b ? h("span", null, b.name, " ", h("span", { style: { color: C.muted, fontSize: 11.5 } }, b.phone || ""), " ", h(TrialPill, { text: st[0], color: st[1] }), " ", h("span", { style: { fontSize: 11.5, fontWeight: 700, color: b.price > 0 ? C.amber : C.green } }, b.isFree ? "ฟรี" : (b.price + "฿")))
+                : s.blocked ? h("span", { style: { color: C.red, fontWeight: 700 } }, "🔒 ปิดรอบ") : h("span", { style: { color: C.muted } }, "ว่าง")),
+            b && b.slipUrl && slipThumb(b.slipUrl)),
+          h("div", { style: { display: "flex", gap: 7, marginTop: b || true ? 8 : 0, flexWrap: "wrap" } },
+            b && b.status === "pending" && btn("✅ ยืนยัน", C.green, function () { setStatus(b.id, "confirmed"); }, busyId === b.id),
+            b && b.status === "confirmed" && btn("🧊 มาแล้ว", C.blue, function () { setStatus(b.id, "completed"); }, busyId === b.id),
+            b && b.status === "confirmed" && btn("❌ ไม่มา", C.amber, function () { setStatus(b.id, "no_show"); }, busyId === b.id),
+            b && (b.status === "pending" || b.status === "confirmed") && btn("🚫 ยกเลิก", C.muted, function () { if (window.confirm("ยกเลิกการจองนี้?")) setStatus(b.id, "cancelled"); }, busyId === b.id),
+            !b && !s.blocked && btn("➕ จองให้ลูกค้า", C.blue, function () { setAddFor(s.start); setForm({ name: "", phone: "", price: "100", memberId: "" }); }),
+            !b && btn(s.blocked ? "🔓 เปิดรอบ" : "🔒 ปิดรอบ", s.blocked ? C.green : C.muted, function () { toggleBlock(s); })));
+      })),
+
+    tab === "history" && h(React.Fragment, null,
+      h("div", { style: { display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" } },
+        h("input", { type: "date", value: range.from, onChange: function (e) { var v = e.target.value; setRange(function (p) { return Object.assign({}, p, { from: v }); }); }, style: trialInputStyle({ flex: "1 1 120px" }) }),
+        h("input", { type: "date", value: range.to, onChange: function (e) { var v = e.target.value; setRange(function (p) { return Object.assign({}, p, { to: v }); }); }, style: trialInputStyle({ flex: "1 1 120px" }) }),
+        h("select", { value: range.status, onChange: function (e) { var v = e.target.value; setRange(function (p) { return Object.assign({}, p, { status: v }); }); }, style: trialInputStyle({ flex: "1 1 120px" }) },
+          h("option", { value: "" }, "ทุกสถานะ"), Object.keys(ICE_STATUS).map(function (k) { return h("option", { key: k, value: k }, ICE_STATUS[k][0]); }))),
+      rows && h("div", { style: { fontSize: 13, color: C.sub, marginBottom: 10, fontWeight: 700 } }, "ทั้งหมด " + rows.length + " รายการ • รายรับ (ยืนยัน/ใช้แล้ว) " + revenue.toLocaleString() + " บาท"),
+      rows && rows.map(card)),
+
+    tab === "settings" && cfg && h("div", { style: { padding: 14, borderRadius: 14, border: "1px solid " + C.border, background: C.surfUp } },
+      h("label", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12, fontSize: 14, fontWeight: 800, color: C.text, cursor: "pointer" } },
+        h("input", { type: "checkbox", checked: !!cfg.enabled, onChange: function (e) { var v = e.target.checked; setCfg(function (p) { return Object.assign({}, p, { enabled: v }); }); }, style: { width: 20, height: 20, accentColor: "#007AFF" } }), "เปิดรับจอง Ice Bath"),
+      lblIn("เวลาเปิด (HH:MM)", "openTime", "time"), lblIn("เวลาปิด (HH:MM)", "closeTime", "time"),
+      lblIn("จองล่วงหน้าอย่างน้อย (ชั่วโมง) — ใช้กับการยกเลิกด้วย", "leadHours", "number", { min: 0 }),
+      lblIn("จองล่วงหน้าได้สูงสุด (วัน)", "maxAdvanceDays", "number", { min: 1 }),
+      lblIn("สิทธิ์ฟรีของสมาชิก (ครั้ง/เดือน)", "freePerMonth", "number", { min: 0 }),
+      lblIn("ราคาสมาชิกเมื่อเกินสิทธิ์ (บาท)", "memberExtraPrice", "number", { min: 0 }),
+      lblIn("ราคาลูกค้ารายครั้ง (บาท)", "guestPrice", "number", { min: 0 }),
+      h("div", { style: { fontSize: 11.5, color: C.muted, marginBottom: 10 } }, "รอบละ 30 นาที • 1 ท่าน/รอบ • นับสิทธิ์ตามเดือนปฏิทิน (เวลาไทย) • QR รับเงินใช้รูปเดียวกับคลาสรายครั้ง (ตั้งค่า > QR)"),
+      btn("💾 บันทึกการตั้งค่า", C.blue, saveCfg, !props.isOwner),
+      !props.isOwner && h("div", { style: { fontSize: 11.5, color: C.muted, marginTop: 6 } }, "เฉพาะเจ้าของเท่านั้นที่แก้ไขได้")),
+
+    addFor && ReactDOM.createPortal(h("div", { style: { position: "fixed", inset: 0, zIndex: 410, background: "rgba(0,0,0,.8)", display: "flex", alignItems: "center", justifyContent: "center", padding: 14 }, onClick: function () { setAddFor(null); } },
+      h("div", { onClick: function (e) { e.stopPropagation(); }, style: { background: C.surf, borderRadius: 18, padding: 18, width: "100%", maxWidth: 400, border: "1px solid " + C.border, fontFamily: FONT } },
+        h("div", { style: { fontSize: 16, fontWeight: 900, color: C.text } }, "➕ จองให้ลูกค้า"),
+        h("div", { style: { fontSize: 13, color: C.blue, fontWeight: 700, marginTop: 3 } }, iceFmt(addFor)),
+        h(TrialLabel, null, "เบอร์โทร (ถ้าเป็นสมาชิกจะดึงชื่ออัตโนมัติ)"),
+        h("input", { value: form.phone, inputMode: "tel", onChange: function (e) { var v = e.target.value; setForm(function (p) { return Object.assign({}, p, { phone: v, memberId: "" }); }); }, onBlur: function (e) { lookupMember(e.target.value); }, style: trialInputStyle() }),
+        h(TrialLabel, { req: true }, "ชื่อ"),
+        h("input", { value: form.name, onChange: function (e) { var v = e.target.value; setForm(function (p) { return Object.assign({}, p, { name: v }); }); }, style: trialInputStyle() }),
+        form.memberId && h("div", { style: { fontSize: 12, color: C.green, marginTop: 4 } }, "✅ พบสมาชิก (รหัส " + form.memberId + ") • ราคา 0 = ใช้สิทธิ์ฟรีของเดือนนั้นถ้ายังเหลือ"),
+        h(TrialLabel, null, "ราคา (บาท)"),
+        h("input", { type: "number", min: 0, value: form.price, onChange: function (e) { var v = e.target.value; setForm(function (p) { return Object.assign({}, p, { price: v }); }); }, style: trialInputStyle() }),
+        h("div", { style: { display: "flex", gap: 8, marginTop: 16 } }, btn("ยืนยันการจอง", C.blue, createFor), btn("ยกเลิก", C.muted, function () { setAddFor(null); })))), document.body),
+
+    slipView && ReactDOM.createPortal(h("div", { onClick: function () { setSlipView(""); }, style: { position: "fixed", inset: 0, zIndex: 420, background: "rgba(0,0,0,.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: 14 } },
+      h("img", { src: slipView, alt: "slip", style: { maxWidth: "100%", maxHeight: "92vh", borderRadius: 12 } })), document.body));
+}
+// ════ [/Ice Bath] ════
+
 function LoginScreen({ onLogin, deviceId, members, onMembersUpdate, onGuestBooking, onLineLogin, lang, setLang, settings }) {
   const [C2, dark, toggleTheme] = useTheme();
   const [phone, setPhone] = useState("");
@@ -3255,7 +3663,7 @@ function LoginScreen({ onLogin, deviceId, members, onMembersUpdate, onGuestBooki
     )
   ) : null,
   /* @__PURE__ */ React.createElement("button", { onClick: loginWithPassword, disabled: pwLoading || !phone || (!isAdmin(phone.toLowerCase().trim()) && !password), style: { width: "100%", padding: "15px 0", marginTop: 16, background: !phone || !password || pwLoading ? "#374151" : C2.orange, border: "none", borderRadius: 14, color: "#fff", fontWeight: 800, fontSize: 16, cursor: !phone || !password || pwLoading ? "default" : "pointer", fontFamily: FONT, transition: "all .2s", boxShadow: !phone || !password || pwLoading ? "none" : "0 4px 16px rgba(249,115,22,.4)" } }, pwLoading ? _t("lgSigningIn") : _t("lgSignIn")),
-  /* @__PURE__ */ React.createElement(FirstTimeHelpModal, {setPassword: setPassword, setLoginMode: setLoginMode}),liffReady && /* @__PURE__ */ React.createElement("button", { onClick: handleLineLoginClick, disabled: lineLoading, style: { width: "100%", padding: "13px 0", marginTop: 14, background: "#06C755", border: "none", borderRadius: 14, color: "#fff", fontWeight: 700, fontSize: 14, cursor: lineLoading ? "default" : "pointer", fontFamily: FONT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, lineLoading ? "\u23F3..." : _t("lgLineBtn")), onGuestBooking && /* @__PURE__ */ React.createElement("button", { onClick: onGuestBooking, style: { width: "100%", padding: "12px 0", marginTop: 10, background: "transparent", border: `1.5px dashed ${C2.border}`, borderRadius: 14, color: C2.muted, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: FONT } }, _t("lgGuestBtn")), /* [Trial] */ React.createElement(TrialRegisterButton, null)), step === "line_link_phone" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => { setStep("phone"); setLineProfile(null); setErr(""); }, style: { background: "none", border: "none", color: C2.muted, cursor: "pointer", fontSize: 13, marginBottom: 16, padding: 0, fontFamily: FONT } }, _t("lgBack")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: C2.text, marginBottom: 6 } }, "\u{1F517} \u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C2.muted, marginBottom: 18, lineHeight: 1.5 } }, "\u0E01\u0E23\u0E2D\u0E01\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E17\u0E35\u0E48\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E01\u0E31\u0E1A\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE \u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13"), inp(phone, setPhone, "tel", "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C", 10), /* @__PURE__ */ React.createElement(Btn, { label: loading ? "\u23F3..." : "\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE", onClick: linkLineAccount, disabled: loading || !phone })), ), /* @__PURE__ */ React.createElement("div", { id: "recaptcha-container", style: { position: "fixed", bottom: 0, right: 0 } })));
+  /* @__PURE__ */ React.createElement(FirstTimeHelpModal, {setPassword: setPassword, setLoginMode: setLoginMode}),liffReady && /* @__PURE__ */ React.createElement("button", { onClick: handleLineLoginClick, disabled: lineLoading, style: { width: "100%", padding: "13px 0", marginTop: 14, background: "#06C755", border: "none", borderRadius: 14, color: "#fff", fontWeight: 700, fontSize: 14, cursor: lineLoading ? "default" : "pointer", fontFamily: FONT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, lineLoading ? "\u23F3..." : _t("lgLineBtn")), onGuestBooking && /* @__PURE__ */ React.createElement("button", { onClick: onGuestBooking, style: { width: "100%", padding: "12px 0", marginTop: 10, background: "transparent", border: `1.5px dashed ${C2.border}`, borderRadius: 14, color: C2.muted, fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: FONT } }, _t("lgGuestBtn")), /* [Trial] */ React.createElement(TrialRegisterButton, null), /* [Ice] */ React.createElement(IceBathButton, { variant: "guest", settings: settings })), step === "line_link_phone" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => { setStep("phone"); setLineProfile(null); setErr(""); }, style: { background: "none", border: "none", color: C2.muted, cursor: "pointer", fontSize: 13, marginBottom: 16, padding: 0, fontFamily: FONT } }, _t("lgBack")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 18, fontWeight: 800, color: C2.text, marginBottom: 6 } }, "\u{1F517} \u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C2.muted, marginBottom: 18, lineHeight: 1.5 } }, "\u0E01\u0E23\u0E2D\u0E01\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E17\u0E35\u0E48\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E01\u0E31\u0E1A\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE \u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13"), inp(phone, setPhone, "tel", "\u0E40\u0E1A\u0E2D\u0E23\u0E4C\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C", 10), /* @__PURE__ */ React.createElement(Btn, { label: loading ? "\u23F3..." : "\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E1A\u0E31\u0E0D\u0E0A\u0E35 LINE", onClick: linkLineAccount, disabled: loading || !phone })), ), /* @__PURE__ */ React.createElement("div", { id: "recaptcha-container", style: { position: "fixed", bottom: 0, right: 0 } })));
   const _pwCardStyle = { width: "100%", maxWidth: 380, background: dark ? "#18181B" : "#fff", borderRadius: 20, padding: 28, boxShadow: dark ? "none" : "0 4px 24px rgba(0,0,0,.06)", border: `1px solid ${dark ? "#27272A" : "#E5E7EB"}` };
   const _pwInputStyle = { width: "100%", padding: "14px 16px", background: dark ? "#09090B" : "#F8FAFC", border: `1.5px solid ${pwErr ? "#EF4444" : (dark ? "#3F3F46" : "#E5E7EB")}`, borderRadius: 12, color: dark ? "#fff" : "#111827", fontSize: 16, boxSizing: "border-box", outline: "none", fontFamily: FONT, marginBottom: 12 };
   const _pwBtnStyle = (disabled) => ({ width: "100%", padding: "15px 0", marginTop: 4, background: disabled ? "#374151" : "#F97316", border: "none", borderRadius: 14, color: "#fff", fontWeight: 800, fontSize: 16, cursor: disabled ? "default" : "pointer", fontFamily: FONT, transition: "all .2s" });
@@ -6202,6 +6610,17 @@ function App() {
     const iv = setInterval(tick, 60000);
     return () => { alive = false; clearInterval(iv); };
   }, [isAdmin]);
+  // [Ice] pending Ice Bath bookings badge for admin/staff nav (tiny RPC, paused in background tabs)
+  const [iceNewCount, setIceNewCount] = useState(0);
+  const iceRefreshCount = useCallback(async () => { try { const r = await trialRpc("rpc_ice_count_pending", {}); if (r.ok) setIceNewCount(Number(r.data) || 0); } catch (e) {} }, []);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let alive = true;
+    const tick = () => { if (alive && document.visibilityState !== "hidden") iceRefreshCount(); };
+    tick();
+    const iv = setInterval(tick, 120000);
+    return () => { alive = false; clearInterval(iv); };
+  }, [isAdmin]);
   const [staffPinForm, setStaffPinForm] = useState({ cur: "", new1: "", new2: "" });
   const [staffPinSaving, setStaffPinSaving] = useState(false);
   const changeStaffPin = useCallback(async () => {
@@ -6471,8 +6890,8 @@ const unreadCount = useMemo(() => cur ? (notifications || []).filter((n) => n.mi
     lang, setLang,
   }), showGuestFlow && /* @__PURE__ */ React.createElement(GuestBookingFlow, { sessions, settings, onSubmit: submitGuestBooking, onClose: () => setShowGuestFlow(false), showToast }));
   const USER_NAV = [{ id: "schedule", ic: NAV_ICONS.schedule, lb: t("schedule") }, { id: "myBookings", ic: NAV_ICONS.myBookings, lb: t("myBookings") }, { id: "checkin", ic: NAV_ICONS.checkin, lb: t("checkin") }, { id: "notifs", ic: NAV_ICONS.notifs, lb: t("notifs"), badge: unreadCount }, { id: "feedback", ic: NAV_ICONS.feedback, lb: t("feedback") }, { id: "profile", ic: NAV_ICONS.profile, lb: t("profile") }];
-  const OWNER_NAV = [{ id: "overview", ic: NAV_ICONS.overview, lb: t("overview") }, { id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }, { id: "notiflog", ic: NAV_ICONS.notiflog, lb: t("notiflog"), badge: notifLogBadge }, { id: "reports", ic: NAV_ICONS.reports, lb: t("reports") }, { id: "settings", ic: NAV_ICONS.settings, lb: t("settings") }, { id: "staffmgmt", ic: NAV_ICONS.staffmgmt, lb: t("staffmgmt") }];
-  const STAFF_NAV = [{ id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }];
+  const OWNER_NAV = [{ id: "overview", ic: NAV_ICONS.overview, lb: t("overview") }, { id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "icebath", ic: ICE_NAV_ICON, lb: t("icebath"), badge: iceNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }, { id: "notiflog", ic: NAV_ICONS.notiflog, lb: t("notiflog"), badge: notifLogBadge }, { id: "reports", ic: NAV_ICONS.reports, lb: t("reports") }, { id: "settings", ic: NAV_ICONS.settings, lb: t("settings") }, { id: "staffmgmt", ic: NAV_ICONS.staffmgmt, lb: t("staffmgmt") }];
+  const STAFF_NAV = [{ id: "attend", ic: NAV_ICONS.attend, lb: t("attend") }, { id: "kiosk", ic: NAV_ICONS.kiosk, lb: t("kiosk") }, { id: "walkin", ic: NAV_ICONS.walkin, lb: t("walkin"), badge: pendingGuestCount }, { id: "members", ic: NAV_ICONS.members, lb: t("members") }, { id: "trials", ic: NAV_ICONS.trials, lb: t("trials"), badge: trialNewCount }, { id: "icebath", ic: ICE_NAV_ICON, lb: t("icebath"), badge: iceNewCount }, { id: "expiring", ic: NAV_ICONS.expiring, lb: t("expiring"), badge: expiringCount }, { id: "adminfeedback", ic: NAV_ICONS.feedback, lb: t("adminfeedback"), badge: openFeedbackCount }];
   const ADMIN_NAV = isOwner ? OWNER_NAV : STAFF_NAV;
   const NAV = isAdmin ? ADMIN_NAV : USER_NAV;
   const TITLE = { schedule: "\u0E15\u0E32\u0E23\u0E32\u0E07\u0E04\u0E25\u0E32\u0E2A", myBookings: "\u0E01\u0E32\u0E23\u0E08\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19", checkin: "\u0E40\u0E0A\u0E47\u0E04\u0E2D\u0E34\u0E19", notifs: "\u0E01\u0E32\u0E23\u0E41\u0E08\u0E49\u0E07\u0E40\u0E15\u0E37\u0E2D\u0E19", feedback: "\u0E41\u0E08\u0E49\u0E07/\u0E40\u0E2A\u0E19\u0E2D\u0E41\u0E19\u0E30", profile: "\u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C", overview: "Admin Dashboard", attend: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E40\u0E02\u0E49\u0E32\u0E23\u0E48\u0E27\u0E21", kiosk: "Kiosk \u0E2B\u0E19\u0E49\u0E32\u0E40\u0E04\u0E32\u0E19\u0E4C\u0E40\u0E15\u0E2D\u0E23\u0E4C", walkin: "Walk-in \u0E23\u0E32\u0E22\u0E04\u0E23\u0E31\u0E49\u0E07", members: "\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01", adminfeedback: "\u0E02\u0E49\u0E2D\u0E40\u0E2A\u0E19\u0E2D\u0E41\u0E19\u0E30/\u0E1B\u0E31\u0E0D\u0E2B\u0E32", notiflog: "LINE Notify Log", reports: "\u0E23\u0E32\u0E22\u0E07\u0E32\u0E19", settings: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E23\u0E30\u0E1A\u0E1A", expiring: "\u23F0 \u0E43\u0E01\u0E25\u0E49\u0E2B\u0E21\u0E14\u0E2D\u0E32\u0E22\u0E38", staffmgmt: "\u{1F9D1}\u200D\u{1F4BC} \u0E08\u0E31\u0E14\u0E01\u0E32\u0E23\u0E17\u0E35\u0E21\u0E07\u0E32\u0E19" };
@@ -6503,7 +6922,7 @@ const unreadCount = useMemo(() => cur ? (notifications || []).filter((n) => n.mi
           React.createElement("option", { value: "ko" }, "🇰🇷 한국어"),
           React.createElement("option", { value: "ja" }, "🇯🇵 日本語")
         ),
-        /* @__PURE__ */ React.createElement(ThemeToggle, { dark, toggle: toggleTheme, style: { padding: "4px 8px", fontSize: 11 } }), /* @__PURE__ */ React.createElement("button", { onClick: logout, style: { background: C2.surf, border: `1px solid ${C2.border}`, borderRadius: 9, padding: "5px 10px", color: C2.muted, fontSize: 12, cursor: "pointer", fontFamily: FONT } }, t("logout"))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 14px", paddingBottom: 90, minHeight: "calc(100vh - 56px)" } }, isAdmin ? /* @__PURE__ */ React.createElement(React.Fragment, null, view === "overview" && /* @__PURE__ */ React.createElement(AdminDashboard, { members, sessions, classes, guestBookings }), view === "attend" && /* @__PURE__ */ React.createElement(AdminAttendance, { sessions, members, guestBookings, onMark: markAtt, onPromoteWL: promoteWL, onAdminCancel: adminCancel, onAdminAddGuest: adminAddGuest, onRescheduleGuest: rescheduleGuest, onSaveOverride: saveSessionOverride, onAdminCancelGuest: adminCancelGuest, postAction, showToast }), view === "kiosk" && /* @__PURE__ */ React.createElement(KioskView, { members, sessions, onKioskBook: kioskBook, onKioskCheckin: kioskCheckin, showToast }), view === "walkin" && /* @__PURE__ */ React.createElement(AdminWalkIn, { guestBookings, onConfirm: confirmGuestPayment, showToast }), view === "members" && /* @__PURE__ */ React.createElement(AdminMembers, { members, sessions, settings, onSaveMember: saveMember, onUnlockDevice: unlockDevice, showToast, onUpdatePhone: updateMemberPhone, onKioskBook: kioskBook }), view === "expiring" && /* @__PURE__ */ React.createElement(AdminExpiringMembers, { members }), view === "adminfeedback" && /* @__PURE__ */ React.createElement(AdminFeedback, { feedback, onResolve: resolveFeedback, showToast }), view === "notiflog" && /* @__PURE__ */ React.createElement(AdminNotifLog, { notifications, members, checkinLog, onSeen: markNotifLogSeen }), view === "reports" && /* @__PURE__ */ React.createElement(AdminReports, { sessions, members, classes, showToast, postAction }), view === "settings" && /* @__PURE__ */ React.createElement(AdminSettings, { settings, onSave: saveSettings, members, onUnlockDevice: unlockDevice, showToast, onUploadImage: uploadImage, postAction, etiquetteRules, onSaveEtiquette: saveEtiquette, onOpenClassMgmt: () => setHeaderClassMgmt(true) }), view === "staffmgmt" && /* @__PURE__ */ React.createElement(AdminStaffManagement, { staff, postAction, showToast }), view === "trials" && /* @__PURE__ */ React.createElement(AdminTrials, { showToast, isOwner, actor: (auth && auth.adminName) || (isOwner ? "owner" : "staff") })) : /* @__PURE__ */ React.createElement(React.Fragment, null, view === "schedule" && /* @__PURE__ */ React.createElement(ScheduleView, { sessions, member: cur, settings, onBook: book, onWaitlist: joinWL, onCancel: cancel, onCancelWL: cancelWL, onToggleWlOptIn: toggleWlOptIn }), view === "myBookings" && /* @__PURE__ */ React.createElement(MyBookingsView, { sessions, member: cur, settings, onCancel: cancel, onCancelWL: cancelWL, onCheckin: checkin, pendingWL, onConfirmWL: confirmWLSpot, onDeclineWL: declineWLSpot }), view === "checkin" && /* @__PURE__ */ React.createElement(CheckinView, { sessions, member: cur, settings, onCheckin: checkin, showToast }), view === "notifs" && /* @__PURE__ */ React.createElement(NotificationsView, { notifications, member: cur, onRead: markNotifRead }), view === "feedback" && /* @__PURE__ */ React.createElement(FeedbackView, { member: cur, feedback, onSubmit: submitFeedback, showToast, etiquetteRules }), view === "profile" && /* @__PURE__ */ React.createElement(ProfileView, { member: cur, sessions, settings, onUploadPhoto: uploadMemberPhoto, onToggleWlOptIn: toggleWlOptIn, onPasswordChanged }))), /* @__PURE__ */ React.createElement("div", { className: "apex-nav", style: { position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, background: C2.surf, borderTop: `1px solid ${C2.border}`, padding: "8px 0 18px", display: "flex", justifyContent: "space-around", alignItems: "flex-end", zIndex: 50 } },
+        /* @__PURE__ */ React.createElement(ThemeToggle, { dark, toggle: toggleTheme, style: { padding: "4px 8px", fontSize: 11 } }), /* @__PURE__ */ React.createElement("button", { onClick: logout, style: { background: C2.surf, border: `1px solid ${C2.border}`, borderRadius: 9, padding: "5px 10px", color: C2.muted, fontSize: 12, cursor: "pointer", fontFamily: FONT } }, t("logout"))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 14px", paddingBottom: 90, minHeight: "calc(100vh - 56px)" } }, isAdmin ? /* @__PURE__ */ React.createElement(React.Fragment, null, view === "overview" && /* @__PURE__ */ React.createElement(AdminDashboard, { members, sessions, classes, guestBookings }), view === "attend" && /* @__PURE__ */ React.createElement(AdminAttendance, { sessions, members, guestBookings, onMark: markAtt, onPromoteWL: promoteWL, onAdminCancel: adminCancel, onAdminAddGuest: adminAddGuest, onRescheduleGuest: rescheduleGuest, onSaveOverride: saveSessionOverride, onAdminCancelGuest: adminCancelGuest, postAction, showToast }), view === "kiosk" && /* @__PURE__ */ React.createElement(KioskView, { members, sessions, onKioskBook: kioskBook, onKioskCheckin: kioskCheckin, showToast }), view === "walkin" && /* @__PURE__ */ React.createElement(AdminWalkIn, { guestBookings, onConfirm: confirmGuestPayment, showToast }), view === "members" && /* @__PURE__ */ React.createElement(AdminMembers, { members, sessions, settings, onSaveMember: saveMember, onUnlockDevice: unlockDevice, showToast, onUpdatePhone: updateMemberPhone, onKioskBook: kioskBook }), view === "expiring" && /* @__PURE__ */ React.createElement(AdminExpiringMembers, { members }), view === "adminfeedback" && /* @__PURE__ */ React.createElement(AdminFeedback, { feedback, onResolve: resolveFeedback, showToast }), view === "notiflog" && /* @__PURE__ */ React.createElement(AdminNotifLog, { notifications, members, checkinLog, onSeen: markNotifLogSeen }), view === "reports" && /* @__PURE__ */ React.createElement(AdminReports, { sessions, members, classes, showToast, postAction }), view === "settings" && /* @__PURE__ */ React.createElement(AdminSettings, { settings, onSave: saveSettings, members, onUnlockDevice: unlockDevice, showToast, onUploadImage: uploadImage, postAction, etiquetteRules, onSaveEtiquette: saveEtiquette, onOpenClassMgmt: () => setHeaderClassMgmt(true) }), view === "staffmgmt" && /* @__PURE__ */ React.createElement(AdminStaffManagement, { staff, postAction, showToast }), view === "trials" && /* @__PURE__ */ React.createElement(AdminTrials, { showToast, isOwner, actor: (auth && auth.adminName) || (isOwner ? "owner" : "staff") }), view === "icebath" && /* [Ice] */ React.createElement(AdminIceBath, { showToast, isOwner, members, onChanged: iceRefreshCount, actor: (auth && auth.adminName) || (isOwner ? "owner" : "staff") })) : /* @__PURE__ */ React.createElement(React.Fragment, null, view === "schedule" && /* [Ice] */ React.createElement(IceBathButton, { variant: "member", member: cur, settings }), view === "schedule" && /* @__PURE__ */ React.createElement(ScheduleView, { sessions, member: cur, settings, onBook: book, onWaitlist: joinWL, onCancel: cancel, onCancelWL: cancelWL, onToggleWlOptIn: toggleWlOptIn }), view === "myBookings" && /* @__PURE__ */ React.createElement(MyBookingsView, { sessions, member: cur, settings, onCancel: cancel, onCancelWL: cancelWL, onCheckin: checkin, pendingWL, onConfirmWL: confirmWLSpot, onDeclineWL: declineWLSpot }), view === "checkin" && /* @__PURE__ */ React.createElement(CheckinView, { sessions, member: cur, settings, onCheckin: checkin, showToast }), view === "notifs" && /* @__PURE__ */ React.createElement(NotificationsView, { notifications, member: cur, onRead: markNotifRead }), view === "feedback" && /* @__PURE__ */ React.createElement(FeedbackView, { member: cur, feedback, onSubmit: submitFeedback, showToast, etiquetteRules }), view === "profile" && /* @__PURE__ */ React.createElement(ProfileView, { member: cur, sessions, settings, onUploadPhoto: uploadMemberPhoto, onToggleWlOptIn: toggleWlOptIn, onPasswordChanged }))), /* @__PURE__ */ React.createElement("div", { className: "apex-nav", style: { position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 440, background: C2.surf, borderTop: `1px solid ${C2.border}`, padding: "8px 0 18px", display: "flex", justifyContent: "space-around", alignItems: "flex-end", zIndex: 50 } },
     isAdmin ? (() => {
       const PRIMARY = NAV.slice(0, 4);
       const MORE = NAV.slice(4);
